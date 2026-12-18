@@ -1,0 +1,14 @@
+data/*
+!data/categories.json
+logs/
+rapport/
+releves/
+tableau-de-bord/donnees.json
+tableau-de-bord/donnees.chiffre.json
+ACCES-TABLEAU-DE-BORD.txt
+node_modules/
+ACCES-PRIVE-CLES.txt
+cloudflare/public/
+cloudflare/.wrangler/
+cloudflare/functions/donnees-ia.json
+tableau-de-bord/donnees-ia.json
