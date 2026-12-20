@@ -1,0 +1,16 @@
+{
+  "name": "vinted-veille",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Veille tendances Vinted : collecte prudente, suivi des annonces, indicateurs de rotation et rapport HTML.",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "collect": "node --no-warnings cli.js collect",
+    "import": "node --no-warnings cli.js import",
+    "report": "node --no-warnings cli.js report",
+    "test": "node --no-warnings --test"
+  }
+}

@@ -1,0 +1,148 @@
+name: Collecte quotidienne
+
+on:
+  schedule:
+    - cron: '0 9 * * *'   # une collecte par jour à 9 h UTC (10 h en hiver, 11 h en été)
+  workflow_dispatch:
+    inputs:
+      continu:
+        description: "Collecte continue : chaque collecte relance la suivante tant qu'il n'y a aucun problème"
+        type: boolean
+        default: false
+      essai:
+        description: "Essai : une seule requête Vinted, rien n'est enregistré"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: collecte
+  cancel-in-progress: false
+
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345   # une collecte : au plus 3 300 requêtes ≈ 5 h (limite GitHub : 6 h) ; dépôt public : minutes illimitées
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      TABLEAU_MOT_DE_PASSE: ${{ secrets.TABLEAU_MOT_DE_PASSE }}
+      NODE_OPTIONS: --max-old-space-size=8192
+      DEPOT_DONNEES: git@github.com:${{ github.repository_owner }}/veille-donnees.git
+      GIT_SSH_COMMAND: ssh -i /home/runner/.ssh/donnees -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Essai d'accès à Vinted (une requête)
+        if: ${{ inputs.essai }}
+        run: node --no-warnings cli.js collect --pays fr --recherche "Adidas Samba" --verifications 0 --base /tmp/essai.db
+
+      - name: Clé d'accès au dépôt privé des données
+        if: ${{ !inputs.essai }}
+        run: |
+          mkdir -p ~/.ssh && umask 077 && printf '%s\n' "${{ secrets.CLE_DEPOT_DONNEES }}" > ~/.ssh/donnees
+
+      - name: Récupérer la base de données (dépôt privé)
+        if: ${{ !inputs.essai }}
+        run: |
+          mkdir -p data
+          if git fetch --depth=1 "$DEPOT_DONNEES" main; then
+            # base compressée et découpée (GitHub refuse les fichiers de plus de 100 Mo) ; anciennes formes acceptées
+            morceaux=$(git ls-tree --name-only FETCH_HEAD | grep '^veille\.db\.gz' || true)
+            if [ -n "$morceaux" ]; then
+              for f in $morceaux; do git show "FETCH_HEAD:$f"; done | gunzip > data/veille.db
+            else
+              git show FETCH_HEAD:veille.db > data/veille.db
+            fi
+            echo "Base récupérée : $(du -h data/veille.db | cut -f1)"
+          else
+            echo "Pas encore de base : on part de zéro"
+          fi
+
+      - name: Récupérer « Mes ventes » (branche ventes du dépôt privé)
+        if: ${{ !inputs.essai }}
+        run: |
+          if git fetch --depth=1 "$DEPOT_DONNEES" ventes; then
+            git show FETCH_HEAD:mes-ventes.json > data/mes-ventes.json && echo "Mes ventes récupérées"
+          else
+            echo "Pas de fichier Mes ventes"
+          fi
+
+      - name: Récupérer le choix des catégories (tableau de bord)
+        if: ${{ !inputs.essai && env.TABLEAU_MOT_DE_PASSE != '' }}
+        run: |
+          if curl -sf -H "x-mot-de-passe: $TABLEAU_MOT_DE_PASSE" https://veille-revente.pages.dev/api/categories -o data/choix-categories.json; then
+            echo "Choix : $(cat data/choix-categories.json)"
+          else
+            rm -f data/choix-categories.json; echo "Pas de choix enregistré : tout Vinted"
+          fi
+
+      - name: Collecte
+        id: collecte
+        if: ${{ !inputs.essai }}
+        continue-on-error: true
+        run: node --no-warnings cli.js collect
+
+      - name: Archiver les annonces anciennes
+        if: ${{ !inputs.essai }}
+        run: node --no-warnings cli.js archiver
+
+      - name: Rapport et données du tableau de bord
+        if: ${{ !inputs.essai }}
+        run: node --no-warnings cli.js report
+
+      - name: Enregistrer la base et les données (dépôt privé)
+        if: ${{ !inputs.essai }}
+        run: |
+          # les archives d'abord (une branche par envoi, jamais réécrite) : si l'envoi échoue, la base n'est pas remplacée
+          if [ -d data/archives ]; then
+            a=$(mktemp -d)
+            cp data/archives/*.gz "$a"/
+            git -C "$a" init -q -b main
+            git -C "$a" add .
+            git -C "$a" -c user.name="collecte" -c user.email="collecte@users.noreply.github.com" commit -q -m "Archive du $(date -u +%F)"
+            git -C "$a" push -q "$DEPOT_DONNEES" "main:refs/heads/archives/$(date -u +%Y-%m-%d-%H%M)"
+          fi
+          d=$(mktemp -d)
+          cp tableau-de-bord/donnees.json "$d"/
+          gzip -c data/veille.db | split -b 90m -d - "$d"/veille.db.gz.
+          cp rapport/rapport.html "$d"/
+          mkdir -p "$d/logs" && cp logs/*.log "$d/logs/" 2>/dev/null || true
+          cd "$d"
+          git init -q -b main
+          git add .
+          git -c user.name="collecte" -c user.email="collecte@users.noreply.github.com" commit -q -m "Données du $(date -u +%F)"
+          git push -q -f "$DEPOT_DONNEES" main
+
+      - name: Publier le tableau de bord (Cloudflare Pages, données chiffrées)
+        if: ${{ !inputs.essai && env.CLOUDFLARE_API_TOKEN != '' && env.TABLEAU_MOT_DE_PASSE != '' }}
+        run: |
+          node --no-warnings cli.js chiffrer
+          mkdir -p cloudflare/public
+          cp tableau-de-bord/index.html tableau-de-bord/donnees.chiffre.json cloudflare/public/
+          cd cloudflare && npx --yes wrangler@3 pages deploy --project-name veille-revente --branch main --commit-dirty=true
+
+      - name: Relancer la collecte suivante (mode continu)
+        if: ${{ !inputs.essai && inputs.continu && steps.collecte.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f data/continuer.txt ]; then
+            gh workflow run collecte.yml -f continu=true
+            echo "Collecte suivante lancée"
+          else
+            echo "Rien à relancer : la chaîne s'arrête ici"
+          fi
+
+      - name: Signaler une collecte arrêtée
+        if: ${{ steps.collecte.outcome == 'failure' }}
+        run: |
+          echo "::warning::La collecte s'est arrêtée (refus, budget ou erreurs). Voir le journal ci-dessus."
+          exit 1

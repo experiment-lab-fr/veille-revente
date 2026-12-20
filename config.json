@@ -1,0 +1,593 @@
+{
+  "limites": {
+    "_note": "Garde-fous. Pauses 6 à 14 s (ralenties le 2026-12-18 après un refus de Vinted). Dépôt public : minutes GitHub illimitées, la seule limite est la tolérance de Vinted. Pas de plafond quotidien (null = illimité) : en mode continu, chaque collecte (≤ 3 300 requêtes ≈ 5 h, limite GitHub 6 h) relance la suivante tant que tout va bien ; au premier problème (refus, erreur) la chaîne s'arrête et la collecte est coupée pour la journée. Ensuite la limite quotidienne devient 80 % du nombre de requêtes atteint le jour du refus (ignorer_refus_avant : date AAAA-MM-JJ pour repartir de zéro).",
+    "max_requetes_par_jour": null,
+    "pause_min_s": 6,
+    "pause_max_s": 14,
+    "pages_par_recherche": 1,
+    "verifications_max_par_jour": 150,
+    "jalons_verification_jours": [
+      1,
+      3,
+      7,
+      14
+    ],
+    "erreurs_max": 3,
+    "max_requetes_par_collecte": 2000,
+    "ignorer_refus_avant": "2026-12-20"
+  },
+  "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  "coef_achat_max": 0.5,
+  "remise_offres": 0.06,
+  "archive": {
+    "_note": "Annonces plus vues ni vérifiées depuis ce nombre de jours : déplacées en archive (branches archives/* du dépôt privé), rien n'est effacé.",
+    "jours": 30
+  },
+  "decouverte": {
+    "_note": "Mode découverte sur tout Vinted. pages_global : pages des nouvelles annonces toutes catégories confondues. rotation_par_jour : nombre de grandes catégories relevées chaque jour, en rotation sur tout l'arbre Vinted (environ 70). categories : vide = tout l'arbre ; sinon liste [{nom, id}] pour se restreindre. part_global : part des vérifications réservée à l'échantillon global. jalons_jours : une annonce tirée au 1er jalon est revue aux suivants (panel). min_resultats : effectif à partir duquel le dernier jalon est affiché, sinon le précédent (provisoire). jalon_principal_max : dernier jalon du % vendues affiché ; les jalons au-delà (J+7) servent au délai de vente.",
+    "pays": [
+      "fr"
+    ],
+    "pages_global": 4,
+    "rotation_par_jour": 73,
+    "pages": 2,
+    "verifications": 9000,
+    "part_global": 0.5,
+    "part_revues": 0.22,
+    "jalons_jours": [
+      1,
+      3,
+      7
+    ],
+    "jalon_principal_max": 3,
+    "min_categorie": 20,
+    "min_sous_categorie": 5,
+    "min_marque": 30,
+    "min_mot": 30,
+    "categories": [],
+    "prioritaires": {
+      "motif": "Chaussures",
+      "pages": 3,
+      "part": 0.35,
+      "_note": "Chaussures (Femmes, Hommes) : relevées chaque jour sur 3 pages et 35 % des nouvelles vérifications. Demande de l'utilisateur du 2026-12-12."
+    },
+    "min_resultats": 300
+  },
+  "_note_pays": "Vinted partage son catalogue par zones (mesuré le 2026-12-10 : 70 à 99 % d'annonces communes dans une zone). Un pays actif par zone suffit ; activer un 2e pays d'une même zone lit surtout les mêmes annonces.",
+  "pays": [
+    {
+      "code": "fr",
+      "nom": "France",
+      "domaine": "www.vinted.fr",
+      "zone": "Ouest",
+      "actif": true
+    },
+    {
+      "code": "de",
+      "nom": "Allemagne",
+      "domaine": "www.vinted.de",
+      "zone": "Ouest",
+      "actif": false
+    },
+    {
+      "code": "it",
+      "nom": "Italie",
+      "domaine": "www.vinted.it",
+      "zone": "Ouest",
+      "actif": false
+    },
+    {
+      "code": "es",
+      "nom": "Espagne",
+      "domaine": "www.vinted.es",
+      "zone": "Ouest",
+      "actif": false
+    },
+    {
+      "code": "nl",
+      "nom": "Pays-Bas",
+      "domaine": "www.vinted.nl",
+      "zone": "Ouest",
+      "actif": false
+    },
+    {
+      "code": "pl",
+      "nom": "Pologne",
+      "domaine": "www.vinted.pl",
+      "zone": "Centre-Est",
+      "actif": false
+    },
+    {
+      "code": "be",
+      "nom": "Belgique",
+      "domaine": "www.vinted.be",
+      "zone": "Ouest",
+      "actif": false
+    },
+    {
+      "code": "lu",
+      "nom": "Luxembourg",
+      "domaine": "www.vinted.lu",
+      "zone": "Ouest",
+      "actif": false
+    },
+    {
+      "code": "at",
+      "nom": "Autriche",
+      "domaine": "www.vinted.at",
+      "zone": "Ouest",
+      "actif": false
+    },
+    {
+      "code": "pt",
+      "nom": "Portugal",
+      "domaine": "www.vinted.pt",
+      "zone": "Ouest",
+      "actif": false
+    },
+    {
+      "code": "uk",
+      "nom": "Royaume-Uni",
+      "domaine": "www.vinted.co.uk",
+      "zone": "Royaume-Uni",
+      "actif": false
+    },
+    {
+      "code": "ie",
+      "nom": "Irlande",
+      "domaine": "www.vinted.ie",
+      "zone": "Irlande (mixte)",
+      "actif": false
+    },
+    {
+      "code": "cz",
+      "nom": "Tchéquie",
+      "domaine": "www.vinted.cz",
+      "zone": "Centre-Est",
+      "actif": false
+    },
+    {
+      "code": "sk",
+      "nom": "Slovaquie",
+      "domaine": "www.vinted.sk",
+      "zone": "Nord-Baltes",
+      "actif": false
+    },
+    {
+      "code": "lt",
+      "nom": "Lituanie",
+      "domaine": "www.vinted.lt",
+      "zone": "Nord-Baltes",
+      "actif": false
+    },
+    {
+      "code": "se",
+      "nom": "Suède",
+      "domaine": "www.vinted.se",
+      "zone": "Nord-Baltes",
+      "actif": false
+    },
+    {
+      "code": "dk",
+      "nom": "Danemark",
+      "domaine": "www.vinted.dk",
+      "zone": "Nord-Baltes",
+      "actif": false
+    },
+    {
+      "code": "fi",
+      "nom": "Finlande",
+      "domaine": "www.vinted.fi",
+      "zone": "Nord-Baltes",
+      "actif": false
+    },
+    {
+      "code": "hu",
+      "nom": "Hongrie",
+      "domaine": "www.vinted.hu",
+      "zone": "Centre-Est",
+      "actif": false
+    },
+    {
+      "code": "ro",
+      "nom": "Roumanie",
+      "domaine": "www.vinted.ro",
+      "zone": "Centre-Est",
+      "actif": false
+    },
+    {
+      "code": "hr",
+      "nom": "Croatie",
+      "domaine": "www.vinted.hr",
+      "zone": "Centre-Est",
+      "actif": false
+    },
+    {
+      "code": "gr",
+      "nom": "Grèce",
+      "domaine": "www.vinted.gr",
+      "zone": "Grèce",
+      "actif": false
+    }
+  ],
+  "taux_change_eur": {
+    "_note": "Valeurs approximatives (décembre 2026) : 1 unité de devise = x EUR. À mettre à jour de temps en temps.",
+    "EUR": 1,
+    "PLN": 0.235,
+    "CZK": 0.04,
+    "GBP": 1.17,
+    "SEK": 0.088,
+    "DKK": 0.134,
+    "HUF": 0.0025,
+    "RON": 0.2
+  },
+  "recherches": [
+    {
+      "nom": "Nike Air Max 90",
+      "recherche": "nike air max 90",
+      "categorie": "Chaussures"
+    },
+    {
+      "nom": "New Balance 530",
+      "recherche": "new balance 530",
+      "categorie": "Chaussures"
+    },
+    {
+      "nom": "Adidas Samba",
+      "recherche": "adidas samba",
+      "categorie": "Chaussures"
+    },
+    {
+      "nom": "Salomon XT-6",
+      "recherche": "salomon xt-6",
+      "categorie": "Chaussures"
+    },
+    {
+      "nom": "The North Face Nuptse",
+      "recherche": "the north face nuptse",
+      "categorie": "Vêtements"
+    },
+    {
+      "nom": "Carhartt Detroit",
+      "recherche": "carhartt detroit",
+      "categorie": "Vêtements"
+    },
+    {
+      "nom": "Levi's 501",
+      "recherche": "levis 501",
+      "categorie": "Vêtements"
+    },
+    {
+      "nom": "Stone Island",
+      "recherche": "stone island",
+      "categorie": "Vêtements"
+    },
+    {
+      "nom": "Arc'teryx",
+      "recherche": "arcteryx",
+      "categorie": "Vêtements"
+    },
+    {
+      "nom": "Longchamp Le Pliage",
+      "recherche": "longchamp le pliage",
+      "categorie": "Accessoires"
+    },
+    {
+      "nom": "Vans Old Skool",
+      "recherche": "vans old skool",
+      "categorie": "Chaussures"
+    },
+    {
+      "nom": "Vans Slip-On",
+      "recherche": "vans slip-on",
+      "categorie": "Chaussures"
+    },
+    {
+      "nom": "Doudoune",
+      "recherche": "doudoune",
+      "categorie": "Vêtements"
+    },
+    {
+      "nom": "Doudoune noire",
+      "recherche": "doudoune noire",
+      "categorie": "Vêtements"
+    },
+    {
+      "nom": "Doudoune Timberland",
+      "recherche": "doudoune timberland",
+      "categorie": "Vêtements"
+    },
+    {
+      "nom": "Canada Goose",
+      "recherche": "canada goose",
+      "categorie": "Vêtements"
+    },
+    {
+      "nom": "Moncler doudoune",
+      "recherche": "moncler doudoune",
+      "categorie": "Vêtements"
+    },
+    {
+      "nom": "Helvetica doudoune",
+      "recherche": "helvetica doudoune",
+      "categorie": "Vêtements"
+    },
+    {
+      "nom": "Burberry",
+      "recherche": "burberry",
+      "categorie": "Vêtements"
+    },
+    {
+      "nom": "Gertrude doudoune",
+      "recherche": "gertrude doudoune",
+      "categorie": "Vêtements"
+    }
+  ],
+  "saisons": {
+    "_note": "Saisonnalité d'après les consultations mensuelles de Wikipédia (API Wikimedia, 5 ans). par_jour : nombre de termes relevés par jour (chacun est rafraîchi tous les 30 jours). terme = titre de l'article fr.wikipedia.",
+    "par_jour": 15,
+    "termes": [
+      {
+        "terme": "Doudoune",
+        "groupe": "Vêtements"
+      },
+      {
+        "terme": "Manteau",
+        "groupe": "Vêtements"
+      },
+      {
+        "terme": "Parka",
+        "groupe": "Vêtements"
+      },
+      {
+        "terme": "Pull-over",
+        "groupe": "Vêtements"
+      },
+      {
+        "terme": "Gilet",
+        "groupe": "Vêtements"
+      },
+      {
+        "terme": "Écharpe",
+        "groupe": "Vêtements"
+      },
+      {
+        "terme": "Bonnet",
+        "groupe": "Vêtements"
+      },
+      {
+        "terme": "Gant",
+        "groupe": "Vêtements"
+      },
+      {
+        "terme": "Maillot_de_bain",
+        "groupe": "Vêtements"
+      },
+      {
+        "terme": "Bikini",
+        "groupe": "Vêtements"
+      },
+      {
+        "terme": "Short",
+        "groupe": "Vêtements"
+      },
+      {
+        "terme": "Jupe",
+        "groupe": "Vêtements"
+      },
+      {
+        "terme": "Robe",
+        "groupe": "Vêtements"
+      },
+      {
+        "terme": "Jean",
+        "groupe": "Vêtements"
+      },
+      {
+        "terme": "Sweat-shirt_à_capuche",
+        "groupe": "Vêtements"
+      },
+      {
+        "terme": "Survêtement",
+        "groupe": "Vêtements"
+      },
+      {
+        "terme": "Pyjama",
+        "groupe": "Vêtements"
+      },
+      {
+        "terme": "Imperméable",
+        "groupe": "Vêtements"
+      },
+      {
+        "terme": "Botte",
+        "groupe": "Chaussures"
+      },
+      {
+        "terme": "Bottine",
+        "groupe": "Chaussures"
+      },
+      {
+        "terme": "Sandale",
+        "groupe": "Chaussures"
+      },
+      {
+        "terme": "Tong_(chaussure)",
+        "groupe": "Chaussures"
+      },
+      {
+        "terme": "Espadrille",
+        "groupe": "Chaussures"
+      },
+      {
+        "terme": "Basket_(chaussure)",
+        "groupe": "Chaussures"
+      },
+      {
+        "terme": "Chaussure_de_randonnée",
+        "groupe": "Chaussures"
+      },
+      {
+        "terme": "Mocassin",
+        "groupe": "Chaussures"
+      },
+      {
+        "terme": "Escarpin",
+        "groupe": "Chaussures"
+      },
+      {
+        "terme": "Lunettes_de_soleil",
+        "groupe": "Accessoires"
+      },
+      {
+        "terme": "Sac_à_main",
+        "groupe": "Accessoires"
+      },
+      {
+        "terme": "Montre",
+        "groupe": "Accessoires"
+      },
+      {
+        "terme": "Parapluie",
+        "groupe": "Accessoires"
+      },
+      {
+        "terme": "Casquette",
+        "groupe": "Accessoires"
+      },
+      {
+        "terme": "Ski_alpin",
+        "groupe": "Sport et loisirs"
+      },
+      {
+        "terme": "Snowboard",
+        "groupe": "Sport et loisirs"
+      },
+      {
+        "terme": "Vélo",
+        "groupe": "Sport et loisirs"
+      },
+      {
+        "terme": "Trottinette",
+        "groupe": "Sport et loisirs"
+      },
+      {
+        "terme": "Randonnée",
+        "groupe": "Sport et loisirs"
+      },
+      {
+        "terme": "Planche_de_surf",
+        "groupe": "Sport et loisirs"
+      },
+      {
+        "terme": "Camping",
+        "groupe": "Sport et loisirs"
+      },
+      {
+        "terme": "Tente",
+        "groupe": "Sport et loisirs"
+      },
+      {
+        "terme": "Barbecue",
+        "groupe": "Sport et loisirs"
+      },
+      {
+        "terme": "Patin_à_glace",
+        "groupe": "Sport et loisirs"
+      },
+      {
+        "terme": "Ventilateur",
+        "groupe": "Maison"
+      },
+      {
+        "terme": "Couette",
+        "groupe": "Maison"
+      },
+      {
+        "terme": "Plaid",
+        "groupe": "Maison"
+      },
+      {
+        "terme": "Bougie",
+        "groupe": "Maison"
+      },
+      {
+        "terme": "Sapin_de_Noël",
+        "groupe": "Maison"
+      },
+      {
+        "terme": "Radiateur",
+        "groupe": "Maison"
+      },
+      {
+        "terme": "Jouet",
+        "groupe": "Enfants et jeux"
+      },
+      {
+        "terme": "Lego",
+        "groupe": "Enfants et jeux"
+      },
+      {
+        "terme": "Poupée",
+        "groupe": "Enfants et jeux"
+      },
+      {
+        "terme": "Cartable",
+        "groupe": "Enfants et jeux"
+      },
+      {
+        "terme": "Peluche",
+        "groupe": "Enfants et jeux"
+      },
+      {
+        "terme": "Jeu_de_société",
+        "groupe": "Enfants et jeux"
+      },
+      {
+        "terme": "Nike",
+        "groupe": "Marques"
+      },
+      {
+        "terme": "Adidas",
+        "groupe": "Marques"
+      },
+      {
+        "terme": "Levi_Strauss_%26_Co.",
+        "groupe": "Marques"
+      },
+      {
+        "terme": "The_North_Face",
+        "groupe": "Marques"
+      },
+      {
+        "terme": "Lacoste",
+        "groupe": "Marques"
+      },
+      {
+        "terme": "Ralph_Lauren",
+        "groupe": "Marques"
+      },
+      {
+        "terme": "Converse",
+        "groupe": "Marques"
+      },
+      {
+        "terme": "Vans",
+        "groupe": "Marques"
+      },
+      {
+        "terme": "Carhartt",
+        "groupe": "Marques"
+      },
+      {
+        "terme": "Pokémon",
+        "groupe": "Marques"
+      },
+      {
+        "terme": "Playmobil",
+        "groupe": "Marques"
+      }
+    ],
+    "user_agent": "veille-revente/1.0 (outil personnel de veille ; https://github.com/experiment-lab-fr/veille-revente)"
+  }
+}

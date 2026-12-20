@@ -1,0 +1,94 @@
+Catégories Vinted suivies par l'outil (73)
+
+Mets un x entre les crochets pour celles à garder : [x]
+
+FEMMES
+[ ] Vêtements
+[ ] Chaussures
+[ ] Sacs
+[ ] Accessoires
+[ ] Beauté
+
+HOMMES
+[ ] Vêtements
+[ ] Chaussures
+[ ] Accessoires
+[ ] Soins
+
+ARTICLES DE CRÉATEURS
+[ ] Articles de créateurs pour femmes
+[ ] Articles de créateurs pour hommes
+
+ENFANTS
+[ ] Vêtements pour filles
+[ ] Vêtements pour garçons
+[ ] Jeux et jouets
+[ ] Poussettes, porte-bébé et sièges auto
+[ ] Meubles et décoration
+[ ] Bain et change
+[ ] Sécurité bébé et enfant
+[ ] Santé et grossesse
+[ ] Allaitement et alimentation
+[ ] Sommeil et literie
+[ ] Fournitures scolaires
+[ ] Autres articles pour bébé et enfant
+
+MAISON
+[ ] Petits appareils de cuisine
+[ ] Cuisson et pâtisserie
+[ ] Outils de cuisine
+[ ] Arts de la table
+[ ] Entretien de la maison
+[ ] Textiles
+[ ] Décoration
+[ ] Fournitures de bureau
+[ ] Célébrations et fêtes
+[ ] Outils et bricolage
+[ ] Extérieur et jardin
+[ ] Animaux
+
+ÉLECTRONIQUE
+[ ] Jeux vidéo et consoles
+[ ] Ordinateurs et accessoires
+[ ] Téléphones portables et équipements de communication
+[ ] Audio, casques et hi-fi
+[ ] Appareils photo et accessoires
+[ ] Tablettes, liseuses et accessoires
+[ ] TV et home cinema
+[ ] Produits de beauté et de soins personnels
+[ ] Objets connectés
+[ ] Autres appareils et accessoires
+
+LIVRES ET MÉDIAS
+[ ] Livres
+[ ] Magazines
+[ ] Musique
+[ ] Vidéo
+
+LOISIRS ET COLLECTIONS
+[ ] Cartes à collectionner
+[ ] Jeux de société
+[ ] Puzzles
+[ ] Jeux de plateau et jeux miniatures
+[ ] Souvenirs
+[ ] Pièces de monnaie et billets
+[ ] Timbres
+[ ] Cartes postales
+[ ] Instruments de musique et équipement
+[ ] Loisirs créatifs
+[ ] Rangements pour objets de collection
+[ ] Accessoires de jeux
+
+SPORT
+[ ] Cyclisme
+[ ] Fitness, course à pied et yoga
+[ ] Sports de plein air
+[ ] Sports nautiques
+[ ] Sports d'équipe
+[ ] Sports de raquette
+[ ] Golf
+[ ] Équitation
+[ ] Skateboards et trottinettes
+[ ] Boxe et arts martiaux
+[ ] Sports et jeux de loisir
+[ ] Sports d'hiver

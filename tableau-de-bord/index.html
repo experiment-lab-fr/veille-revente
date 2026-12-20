@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+<title>Veille revente</title>
+<meta name="claude:search" content="Tableau de bord de revente d'occasion : ce qui se vend le plus vite sur Vinted, par marque, mot-clé, catégorie et prix, avec le prix de revente et le prix d'achat maximum. Application d'une page, pensée pour le téléphone, avec des onglets, un filtre par univers et une recherche. Sobre, fond blanc, listes classées avec barres.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#111111);--surface:light-dark(#f4f4f3,#1c1c1c);--ink:light-dark(#111111,#f1f1f1);
+  --doux:light-dark(#6b6b6b,#9d9d9d);--ligne:light-dark(#e7e7e5,#2a2a2a);--accent:light-dark(#0f766e,#2dd4bf);
+  --piste:light-dark(#ececea,#262626);--rouge:light-dark(#b42318,#f97066)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+:root{--marge:max(16px,env(safe-area-inset-left))}
+.page{max-width:760px;margin:0 auto;padding:0 var(--marge) 112px}
+h3{font-size:15px;font-weight:600;margin:20px 0 8px}
+h1{font-size:clamp(24px,5vw,32px);line-height:1.15;font-weight:700;margin:4px 0 0;letter-spacing:-.02em}
+h2{font-size:18px;font-weight:600;margin:28px 0 4px}
+p{margin:6px 0 0}
+a{color:var(--accent);font-weight:500;text-decoration:none}
+a:hover{text-decoration:underline}
+small,.doux{color:var(--doux);font-size:14px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+
+header{padding-top:max(20px,env(safe-area-inset-top))}
+.app{font-size:14px;font-weight:600;color:var(--doux)}
+.haut{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.icones{display:flex;gap:8px}
+.icone{flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.stat{background:var(--surface);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:clamp(17px,4.4vw,22px);font-weight:700;line-height:1.2}
+.stat span{display:block;font-size:13px;color:var(--doux);line-height:1.3;margin-top:2px}
+
+.barre-outils{position:sticky;top:0;z-index:5;background:var(--bg);margin:16px calc(-1*var(--marge)) 0;padding:8px var(--marge);border-bottom:1px solid var(--ligne)}
+.onglets{display:flex;gap:4px;background:var(--surface);border-radius:12px;padding:4px}
+.onglets{overflow-x:auto;scrollbar-width:none}.onglets::-webkit-scrollbar{display:none}
+.onglets button{flex:1 0 auto;font:600 14px Inter,system-ui,sans-serif;min-height:40px;border:0;border-radius:9px;background:none;color:var(--doux);cursor:pointer;padding:0 6px;white-space:nowrap}
+.onglets button[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.filtres{display:flex;flex-wrap:wrap;gap:8px}
+.actifs{display:flex;flex-wrap:wrap;gap:6px;padding-top:8px}
+.actif{display:inline-flex;align-items:center;gap:6px;font:500 13px Inter,system-ui,sans-serif;min-height:32px;padding:0 10px 0 12px;border:0;border-radius:16px;background:var(--ink);color:var(--bg);cursor:pointer}
+.actif span{opacity:.7;font-size:15px;line-height:1}
+.flottant{position:fixed;z-index:6;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;min-height:50px;padding:0 20px;border:0;border-radius:25px;background:var(--ink);color:var(--bg);font:600 15px Inter,system-ui,sans-serif;box-shadow:0 6px 20px rgb(0 0 0/.22);cursor:pointer}
+.pastille{display:grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--accent);color:#fff;font-size:12px}
+html:has(dialog[open]){overflow:hidden}
+.feuille{position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:560px;height:var(--h,auto);max-height:var(--h,62dvh);padding:0;border:0;border-radius:20px 20px 0 0;background:var(--bg);color:var(--ink);flex-direction:column;box-shadow:0 -8px 30px rgb(0 0 0/.18);transition:height .2s ease}
+.feuille[open]{display:flex;animation:monte .22s ease-out}
+.feuille[data-taille=grand]{height:var(--h,92dvh);max-height:94dvh}
+.feuille.glisse{transition:none}
+.feuille::backdrop{background:rgb(0 0 0/.4)}
+@keyframes monte{from{transform:translateY(100%)}}
+.poignee{flex:none;height:30px;display:grid;place-items:center;cursor:grab;touch-action:none}
+.poignee::before{content:"";width:40px;height:5px;border-radius:3px;background:var(--ligne)}
+.feuille-tete{flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px 4px;touch-action:none}
+.feuille-tete h2{margin:0;outline:0}
+.fermer{width:40px;height:40px;border:0;border-radius:20px;background:var(--surface);color:var(--ink);font-size:16px;cursor:pointer}
+.feuille-corps{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 16px 16px}
+.feuille-pied{flex:none;display:flex;align-items:center;gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--ligne)}
+.feuille-pied .action{margin-left:auto}
+button.secondaire{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer}
+.puce{flex:none;font:500 14px Inter,system-ui,sans-serif;min-height:36px;padding:0 14px;border:1px solid var(--ligne);border-radius:18px;background:var(--bg);color:var(--ink);cursor:pointer}
+.puce[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#cherche{width:100%;font:16px Inter,system-ui,sans-serif;min-height:48px;padding:0 14px;border:0;border-radius:12px;background:var(--surface);color:var(--ink);margin-top:8px}
+
+.liste{list-style:none;margin:8px 0 0;padding:0}
+.item{padding:14px 0;border-bottom:1px solid var(--ligne)}
+.ligne1{display:flex;align-items:baseline;gap:12px}
+.rang{flex:none;width:1.6em;font-weight:700;color:var(--doux);font-variant-numeric:tabular-nums}
+.nom{flex:1;font-weight:600;overflow-wrap:anywhere}
+.nom small{display:block;font-weight:400;font-size:13px}
+.pct{flex:none;text-align:right;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.pct small{display:block;font-weight:400;font-size:12px}
+.barre{position:relative;height:6px;border-radius:3px;background:var(--piste);margin:8px 0 0 calc(1.6em + 12px);overflow:visible}
+.barre i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--accent)}
+.barre .moy{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.55}
+.mal .barre i{background:var(--rouge)}
+.ligne3{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:8px 0 0 calc(1.6em + 12px);font-size:14px}
+.ligne3 b{font-weight:600}
+.liens{display:flex;gap:14px;margin-left:auto}
+.sur{color:var(--accent);font-size:12px;font-weight:600}
+.legende{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:13px;color:var(--doux)}
+.legende i{width:2px;height:12px;background:var(--ink);opacity:.55}
+.vide{color:var(--doux);padding:16px 0}
+.fourchette{position:relative;height:6px;border-radius:3px;background:var(--piste);margin:10px 0 0 calc(1.6em + 12px)}
+.fourchette i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--doux);opacity:.45}
+.fourchette b{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;border-radius:2px;background:var(--ink)}
+.fort{color:var(--rouge)}
+
+.bandeau{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--accent);color:var(--bg);border-radius:12px;padding:10px 14px;margin-top:16px;font-size:14px;font-weight:500}
+.bandeau button{font:600 14px Inter,system-ui,sans-serif;min-height:36px;padding:0 12px;border:0;border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;margin-left:auto}
+.moi-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}.moi-kpi div{background:var(--surface);border-radius:10px;padding:10px 12px}.moi-kpi b{display:block;font-size:20px}.moi-kpi small{opacity:.7}.moi h3{margin:18px 0 6px;font-size:15px}.moi table{width:100%;border-collapse:collapse;font-size:14px}.moi td,.moi th{padding:6px 8px;text-align:left;border-bottom:1px solid #8883}.moi th{font-weight:600;opacity:.7;font-size:12px}.moi .num{text-align:right;white-space:nowrap}.moi .stock-l{background:var(--surface);border-radius:10px;padding:10px 12px;margin-bottom:8px;display:grid;gap:4px}.moi .stock-l .t{font-weight:600}.moi .stock-l .m{font-size:13px;opacity:.75}.moi .stock-l .c{font-size:13px;color:var(--accent);font-weight:600}.moi .conf{font-size:12px;opacity:.65;margin-top:14px}.saisons{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.saisons li{background:var(--surface);border-radius:10px;padding:10px 12px;display:grid;gap:6px}.saisons .s-tete{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}.saisons .s-nom{font-weight:600}.saisons .s-groupe{opacity:.65;font-size:12px}.saisons .s-etiq{font-size:13px;font-weight:600;color:var(--accent)}.saisons .s-barres{display:flex;align-items:flex-end;gap:3px;height:44px}.saisons .s-barres i{flex:1;background:var(--accent);opacity:.35;border-radius:2px 2px 0 0;min-height:2px}.saisons .s-barres i.act{opacity:1}.saisons .s-mois{display:flex;gap:3px;font-size:10px;opacity:.6}.saisons .s-mois span{flex:1;text-align:center}.mots{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:12px 0 0;padding:0}
+.mots li{background:var(--surface);border-radius:8px;padding:6px 12px;font-size:15px}
+dl{margin:12px 0 0;font-size:15px}
+dt{font-weight:600;margin-top:10px}dd{margin:2px 0 0;color:var(--doux)}
+
+details{border-bottom:1px solid var(--ligne)}
+summary{display:flex;align-items:center;gap:8px;min-height:52px;font-weight:600;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary .nb{margin-left:auto;font-weight:500;font-size:14px;color:var(--accent)}
+summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--doux);border-bottom:2px solid var(--doux);transform:rotate(45deg);margin:0 4px 4px 4px;transition:transform .15s}
+details[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.cases{padding-bottom:10px}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:2px 16px}
+.cases label{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px;cursor:pointer}
+.cases input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.cat{position:relative;display:flex;align-items:center;gap:4px}
+.cat label{flex:1}
+.info{flex:none;width:32px;height:32px;border:0;border-radius:16px;background:none;color:var(--doux);font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+.info:hover,.info[aria-expanded=true]{background:var(--surface);color:var(--ink)}
+.pop{position:absolute;z-index:3;top:100%;left:0;right:0;background:var(--bg);border:1px solid var(--ligne);border-radius:12px;box-shadow:0 8px 24px rgb(0 0 0/.16);padding:12px 14px;font-size:14px}
+.pop b{display:block;font-size:13px;margin-bottom:4px}
+.pop ul{margin:0 0 8px;padding-left:18px;max-height:180px;overflow-y:auto}
+.pop li{margin:2px 0}
+.pop .sc{color:var(--doux);margin:0 0 8px}
+button.action{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 20px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);cursor:pointer}
+button.action:disabled{opacity:.4;cursor:default}
+[hidden]{display:none!important}
+.vues{margin:0 calc(-1*var(--marge));padding:0 var(--marge)}
+.vues .puce{font-weight:600}
+.outils{display:flex;align-items:center;gap:8px;padding-top:8px}
+.tri{display:flex;align-items:center;gap:6px;min-width:0}
+.tri select{font:600 14px Inter,system-ui,sans-serif;min-height:36px;padding:0 8px;border:1px solid var(--ligne);border-radius:10px;background:var(--bg);color:var(--ink);max-width:52vw}
+.btn-filtrer svg{flex:none}
+.btn-filtrer{display:inline-flex;align-items:center;gap:6px;font:600 14px Inter,system-ui,sans-serif;min-height:36px;padding:0 12px;border:1px solid var(--ligne);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
+.compte{margin-left:auto;font-size:13px;white-space:nowrap}
+#vue-texte{margin-top:12px}
+.meta{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13px;font-weight:400;margin-top:2px}
+.meta b{font-weight:600}
+.conc{font-weight:600}.c-forte{color:var(--rouge)}.c-faible{color:var(--accent)}.c-moyenne{color:var(--doux)}
+.plus{width:100%;margin-top:12px}
+.prix-bornes{display:flex;align-items:center;gap:8px}
+.prix-bornes input{width:100%;font:16px Inter,system-ui,sans-serif;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:var(--surface);color:var(--ink)}
+#filtres-contenu h3:first-of-type{margin-top:16px}
+#place-cherche:empty,#place-univers:empty{display:none}
+#resume{margin-top:8px}
+.puces{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:16px calc(-1*var(--marge)) 0;padding:0 var(--marge)}
+.puces::-webkit-scrollbar{display:none}
+.top{list-style:none;margin:8px 0 0;padding:0}
+.top li{border-bottom:1px solid var(--ligne)}
+.ligne-top{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 0;cursor:pointer}
+.ligne-top:focus-visible{outline:2px solid var(--accent)}
+.ligne-top .rang{align-self:center}
+.ligne-top .nom small{color:var(--doux)}
+.ligne-top .pct small{color:var(--doux)}
+.chevron{flex:none;width:8px;height:8px;border-right:2px solid var(--doux);border-top:2px solid var(--doux);transform:rotate(45deg);margin-right:4px}
+.item[data-f]{cursor:pointer}
+.fiche-chiffre{display:flex;align-items:baseline;gap:10px;margin-top:4px}
+.fiche-chiffre b{font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.cases-chiffres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+.cases-chiffres div{background:var(--surface);border-radius:12px;padding:12px}
+.cases-chiffres b{display:block;font-size:20px;font-weight:700}
+.cases-chiffres span{font-size:13px;color:var(--doux)}
+.fiche .fourchette,.fiche .ligne3,.fiche .barre{margin-left:0}
+a.action{display:flex;align-items:center;justify-content:center;font:600 15px Inter,system-ui,sans-serif;min-height:48px;border-radius:12px;background:var(--ink);color:var(--bg);margin-top:20px;text-decoration:none}
+.verdict{font-weight:600;margin-top:10px}
+.repli{margin-top:16px;border-top:1px solid var(--ligne);border-bottom:1px solid var(--ligne)}
+.repli summary{font-size:15px}
+.tprix{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:10px}
+.tprix th{font-weight:500;color:var(--doux);font-size:12px;text-align:right;padding:4px 0}
+.tprix th:first-child,.tprix td:first-child{text-align:left}
+.tprix td{text-align:right;padding:8px 0;border-top:1px solid var(--ligne);font-variant-numeric:tabular-nums}
+.tprix td b{font-weight:600}
+.delais{list-style:none;margin:8px 0 0;padding:0}
+.delais li{display:grid;grid-template-columns:9.5em 1fr 3.2em;align-items:center;gap:10px;padding:6px 0;font-size:14px}
+.delais .piste{height:8px;border-radius:4px;background:var(--piste);overflow:hidden}
+.delais .piste i{display:block;height:100%;border-radius:4px;background:var(--accent)}
+.delais .invendu .piste i{background:var(--rouge);opacity:.7}
+.delais b{text-align:right;font-variant-numeric:tabular-nums}
+.delais .attente{color:var(--doux);font-size:13px;grid-column:2/4}
+.detail{list-style:none;margin:8px 0 0;padding:0 8px 0 0;max-height:216px;overflow-y:auto;overscroll-behavior:contain;border-top:1px solid var(--ligne);border-bottom:1px solid var(--ligne)}
+.detail li:last-child{border-bottom:0}
+.detail li{display:flex;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid var(--ligne);font-size:15px}
+.detail li span:first-child{flex:1;overflow-wrap:anywhere}
+.detail li small{flex:none;color:var(--doux);font-size:13px;text-align:right}
+.detail li b{flex:none;font-weight:600}
+.ia-bloc{display:grid;gap:6px;margin-top:14px;padding:12px;border:1px solid var(--bord,#8883);border-radius:10px;font-size:13px}.ia-btns{display:flex;gap:8px;flex-wrap:wrap}.ia-btns button{font:inherit;padding:6px 12px;border-radius:8px;border:1px solid var(--bord,#8886);background:transparent;color:inherit;cursor:pointer}.ia-bloc small{min-height:1em;opacity:.8}.lien-exemple{all:unset;color:var(--accent);font-weight:600;cursor:pointer;display:inline-block;margin-top:12px}
+.histo{display:flex;align-items:flex-end;gap:2px;height:120px;margin-top:12px;position:relative;border-bottom:1px solid var(--ligne)}
+.histo .j{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.histo .j i{display:block;background:var(--accent);border-radius:4px 4px 0 0;min-height:2px}
+.histo .j.peu i{opacity:.35}
+.histo .j.zero i{background:var(--rouge);opacity:.6}
+.histo .j.rien i{background:none}
+.histo .moy{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);opacity:.4;pointer-events:none}
+.histo-axe{display:flex;justify-content:space-between;font-size:12px;color:var(--doux);margin-top:4px}
+.histo .j:hover i,.histo .j:focus i{outline:2px solid var(--ink);outline-offset:1px}
+.bulle{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:12px;line-height:1.3;padding:6px 8px;border-radius:8px;white-space:nowrap;z-index:2;pointer-events:none}
+.tend{font-size:12px;font-weight:600}
+.tend.baisse{color:var(--rouge)}.tend.hausse{color:var(--accent)}
+#verrou{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;padding:24px}
+#verrou form{width:100%;max-width:360px}
+#verrou input{width:100%;font:16px Inter,system-ui,sans-serif;min-height:48px;padding:0 14px;border:1px solid var(--ligne);border-radius:12px;background:var(--surface);color:var(--ink);margin-top:20px}
+#verrou button{width:100%;font:600 16px Inter,system-ui,sans-serif;min-height:48px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);margin-top:10px;cursor:pointer}
+#mdp-erreur{color:var(--rouge);font-size:14px;min-height:1.5em}
+@media(max-width:420px){.onglets{gap:2px}.onglets button{font-size:13px;padding:0 4px}}
+@media(min-width:640px){.onglets button{font-size:15px}.stat{padding:14px 16px}}
+.barre-ligne{display:flex;gap:16px;align-items:center}
+.barre-ligne .onglets{flex:1}
+#place-cherche:empty,#place-filtres:empty{display:none}
+#place-cherche{flex:0 1 340px}
+#place-cherche #cherche{margin:0;min-height:48px}
+#place-filtres{padding-top:10px}
+#tout-cocher{font:600 14px Inter,system-ui,sans-serif;border:0;background:none;color:var(--accent);cursor:pointer;padding:8px 0}
+/* Ordinateur : page large, filtres dans la barre fixe, paramètres en panneau à droite */
+@media(min-width:900px){
+  :root{--marge:40px}
+  .page{padding-bottom:64px}
+  .vues{flex-wrap:wrap;overflow:visible}
+  #place-cherche{flex:0 1 340px}
+  #place-cherche #cherche{margin:0;min-height:40px}
+  #place-univers{padding-top:8px}
+  #place-univers h3{display:none}
+  .onglets{max-width:720px}
+  .page{max-width:1100px}
+  .liste .vide{grid-column:1/-1}
+  #note{max-width:80ch}
+  .stats{max-width:900px}
+  .feuille{inset:0 0 0 auto;margin:0;width:460px;max-width:100%;height:100dvh!important;max-height:100dvh!important;border-radius:20px 0 0 20px;animation-name:glisse-gauche}
+  .feuille .poignee{height:16px}.feuille .poignee::before{display:none}
+}
+@keyframes glisse-gauche{from{transform:translateX(100%)}}
+</style>
+</head>
+<body>
+<div id="verrou" hidden>
+  <form id="verrou-form">
+    <div class="app">Veille revente</div>
+    <h1>Ce qui se vend en ce moment</h1>
+    <input id="mdp" type="password" autocomplete="current-password" placeholder="Mot de passe" aria-label="Mot de passe" required>
+    <button type="submit">Ouvrir</button>
+    <p id="mdp-erreur" role="alert"></p>
+    <p class="doux">Demandé une seule fois sur cet appareil.</p>
+  </form>
+</div>
+
+<div class="page">
+  <header>
+    <div class="haut"><div class="app">Veille revente · <span id="maj"></span></div><span class="icones"><button type="button" class="icone" id="ia-icone" aria-label="Télécharger toutes les données pour une IA" title="Télécharger pour une IA (JSON)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg></button><button type="button" class="icone" id="theme" aria-label="Thème : automatique" title="Thème"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button><button type="button" class="icone" id="ouvrir-aide" aria-label="Lire les chiffres"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg></button><button type="button" class="icone" id="ouvrir-reglages" aria-label="Paramètres"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button></span></div>
+    <h1 id="titre">Ce qui se vend en ce moment</h1>
+    <div class="bandeau" id="bandeau-exemple" hidden>Exemple avec des données inventées<button type="button" id="retour">Revenir aux vraies données</button></div>
+    <p class="doux" id="note" hidden><span id="note-texte"></span> <a href="#" id="voir-exemple" hidden>Voir un exemple</a></p>
+    <p class="doux" id="resume"></p>
+  </header>
+  <div class="corps">
+    <div class="contenu">
+      <div class="barre-outils">
+        <div class="puces vues" id="vues" role="group" aria-label="Vues">
+          <button type="button" class="puce" data-vue="acheter" aria-pressed="true">À acheter</button>
+          <button type="button" class="puce" data-vue="concurrence" aria-pressed="false">Peu de concurrence</button>
+          <button type="button" class="puce" data-vue="hausse" aria-pressed="false">En hausse</button>
+          <button type="button" class="puce" data-vue="eviter" aria-pressed="false">À éviter</button>
+          <button type="button" class="puce" data-vue="prix" aria-pressed="false">Prix et concurrence</button>
+          <button type="button" class="puce" data-vue="moi" id="puce-moi" aria-pressed="false" hidden>Mes ventes</button>
+          <button type="button" class="puce" data-vue="tout" aria-pressed="false">Tout</button>
+          <button type="button" class="puce" data-vue="google" aria-pressed="false">Saisons</button>
+        </div>
+        <div class="outils" id="outils">
+          <div id="place-cherche"></div>
+          <label class="tri"><span class="doux">Trier</span>
+            <select id="tri">
+              <option value="fiable">Les plus sûres</option>
+              <option value="taux">% vendues</option>
+              <option value="revente-haut">Revente la plus chère</option>
+              <option value="revente-bas">Revente la moins chère</option>
+              <option value="conc">Moins de concurrence</option>
+              <option value="annonces">Plus d'annonces</option>
+              <option value="pire">Les moins vendues</option>
+            </select></label>
+          <button type="button" class="btn-filtrer" id="btn-filtrer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>Filtrer<span class="pastille" id="nb-filtres" hidden></span></button>
+          <span class="doux compte" id="compte" aria-live="polite"></span>
+        </div>
+        <div id="place-univers"></div>
+        <div class="actifs" id="actifs" hidden></div>
+      </div>
+      <p class="doux" id="vue-texte"></p>
+      <ol class="top" id="resultats"></ol>
+      <button type="button" class="secondaire plus" id="voir-plus" hidden>Voir plus</button>
+      <div id="bloc-prix" hidden>
+        <p class="doux">Prix demandés sur toutes les annonces vues. La barre va des 10 % les moins chères aux 10 % les plus chères, le trait marque le prix médian. Beaucoup d’annonces bradées (moins de la moitié du médian) = concurrence forte.</p>
+        <div class="onglets" role="tablist" id="prix-onglets" style="margin-top:12px">
+          <button role="tab" aria-selected="true" data-p="prix-categories">Par catégorie</button>
+          <button role="tab" aria-selected="false" data-p="prix-marques">Par marque</button>
+        </div>
+        <ol class="liste" id="prix-categories"></ol>
+        <ol class="liste" id="prix-marques" hidden></ol>
+      </div>
+      <div id="bloc-moi" hidden></div>
+      <div id="bloc-google" hidden>
+        <p class="doux">Intérêt du public pour chaque produit, mois par mois, sur 5 ans (consultations Wikipédia). Un indice de 1,5 veut dire 50 % au-dessus de la moyenne de l’année. Indicateur de la demande, pas des ventes sur Vinted.</p>
+        <ul class="saisons" id="saisons"></ul>
+        <p class="doux" style="margin-top:18px">Recherches du moment en France (Google) : un film, une série ou un événement peut faire vendre des produits dérivés.</p>
+        <ul class="mots" id="google"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div id="filtres-contenu">
+    <div id="bloc-cherche"><input id="cherche" type="search" placeholder="Chercher une marque, un mot…" aria-label="Chercher" enterkeyhint="search"></div>
+    <div id="bloc-univers"><h3>Univers</h3><div class="filtres" data-filtre="univers" id="f-univers"></div></div>
+    <h3>Type</h3>
+    <div class="filtres" data-filtre="type">
+      <button type="button" class="puce" data-v="tout">Tout</button><button type="button" class="puce" data-v="marque">Marques</button><button type="button" class="puce" data-v="mot">Mots</button><button type="button" class="puce" data-v="categorie">Catégories</button><button type="button" class="puce" data-v="univers">Univers</button><button type="button" class="puce" data-v="prix">Tranches de prix</button>
+    </div>
+    <h3>Concurrence</h3>
+    <div class="filtres" data-filtre="conc">
+      <button type="button" class="puce" data-v="toutes">Toutes</button><button type="button" class="puce" data-v="faible">Faible</button><button type="button" class="puce" data-v="moyenne">Moyenne</button><button type="button" class="puce" data-v="forte">Forte</button>
+    </div>
+    <h3>Tendance</h3>
+    <div class="filtres" data-filtre="tend">
+      <button type="button" class="puce" data-v="toutes">Toutes</button><button type="button" class="puce" data-v="hausse">En hausse</button><button type="button" class="puce" data-v="sans-baisse">Sans les baisses</button>
+    </div>
+    <h3>Prix de revente</h3>
+    <div class="prix-bornes"><input id="pmin" type="number" inputmode="decimal" min="0" placeholder="Min €" aria-label="Prix de revente minimum"><span class="doux">à</span><input id="pmax" type="number" inputmode="decimal" min="0" placeholder="Max €" aria-label="Prix de revente maximum"></div>
+    <h3>Annonces vérifiées</h3>
+    <div class="filtres" data-filtre="minN">
+      <button type="button" class="puce" data-v="5">5 et +</button><button type="button" class="puce" data-v="10">10 et +</button><button type="button" class="puce" data-v="30">30 et +</button><button type="button" class="puce" data-v="100">100 et +</button>
+    </div>
+    <p class="doux">Plus d'annonces = chiffre plus fiable.</p>
+  </div>
+
+</div>
+
+<dialog class="feuille" id="feuille-filtres" data-defaut="moyen" aria-labelledby="t-filtres">
+  <div class="poignee" aria-hidden="true"></div>
+  <div class="feuille-tete"><h2 id="t-filtres" tabindex="-1" autofocus>Filtrer</h2><button type="button" class="fermer" aria-label="Fermer">✕</button></div>
+  <div class="feuille-corps" id="feuille-filtres-corps"></div>
+  <div class="feuille-pied"><button type="button" class="secondaire" id="effacer">Effacer</button><button type="button" class="action" data-fermer id="voir-resultats">Voir les résultats</button></div>
+</dialog>
+
+<dialog class="feuille" id="feuille-reglages" data-defaut="grand" aria-labelledby="t-reglages">
+  <div class="poignee" aria-hidden="true"></div>
+  <div class="feuille-tete"><h2 id="t-reglages" tabindex="-1" autofocus>Paramètres</h2><button type="button" class="fermer" aria-label="Fermer">✕</button></div>
+  <div class="feuille-corps">
+    <h3>Catégories suivies</h3>
+    <p class="doux">Moins il y a de catégories, plus chacune a d'annonces vérifiées chaque jour : les chiffres deviennent fiables plus vite. 10 à 15, c'est un bon équilibre. Toutes cochées = tout Vinted : décoche ce qui ne t'intéresse pas.</p>
+    <button type="button" id="tout-cocher">Tout décocher</button>
+    <p class="doux" id="choix-indispo" hidden>Disponible avec les vraies données.</p>
+    <div id="choix"></div>
+  </div>
+  <div class="feuille-pied" id="choix-pied"><span class="doux" id="choix-etat" role="status"></span><button type="button" class="action" id="enregistrer">Enregistrer</button></div>
+</dialog>
+
+<dialog class="feuille fiche" id="feuille-fiche" data-defaut="grand" aria-labelledby="t-fiche">
+  <div class="poignee" aria-hidden="true"></div>
+  <div class="feuille-tete"><h2 id="t-fiche" tabindex="-1" autofocus></h2><button type="button" class="fermer" aria-label="Fermer">✕</button></div>
+  <div class="feuille-corps" id="fiche-corps"></div>
+</dialog>
+
+<dialog class="feuille" id="feuille-aide" data-defaut="grand" aria-labelledby="t-aide">
+  <div class="poignee" aria-hidden="true"></div>
+  <div class="feuille-tete"><h2 id="t-aide" tabindex="-1" autofocus>Lire les chiffres</h2><button type="button" class="fermer" aria-label="Fermer">✕</button></div>
+  <div class="feuille-corps">
+    <button type="button" class="lien-exemple" id="aide-exemple">Voir un exemple avec des données inventées</button>
+    <div class="ia-bloc" id="ia-bloc"><strong>Pour une IA</strong><span>Toutes les données dans un fichier avec mode d’emploi. Ou donne à l’IA les instructions ci-dessous, puis le mot de passe.</span>
+      <div class="ia-btns"><button type="button" id="ia-telecharger">Télécharger (JSON)</button><button type="button" id="ia-lien">Copier les instructions pour l’IA</button></div><small id="ia-msg" role="status"></small></div>
+    <dl class="aide">
+    <dt>% vendues</dt><dd>Part des annonces vendues ou réservées peu après leur mise en ligne : en 1 jour au début (provisoire), puis en 3 jours.</dd>
+    <dt>Revente</dt><dd>De la revente prudente (prix des 25 % de ventes les moins chères : là où il faut se placer face à la concurrence) à la revente habituelle (prix médian des ventes).</dd>
+    <dt>Prix d’achat max conseillé</dt><dd>Le prix maximum à payer un article ailleurs pour le revendre avec une marge : la moitié de la revente prudente, une fois retirée la remise moyenne des offres (mesurée sur les ventes de l’ami : environ 6 %). C’est une règle, pas un prix constaté.</dd>
+    <dt>Marge estimée</dt><dd>Revente prudente après remise moins prix d’achat max conseillé, hors frais d’envoi et de plateforme.</dd>
+    <dt>Délai de vente</dt><dd>Part des annonces vendues en 1, 3 et 7 jours après leur mise en ligne, et part encore invendue au bout de 7 jours.</dd>
+    <dt>Prix demandés</dt><dd>La barre va du prix des 10 % d'annonces les moins chères à celui des 10 % les plus chères ; le trait marque le prix médian.</dd>
+    <dt>Bradées</dt><dd>Annonces à moins de la moitié du prix médian. Au-delà de 25 % : concurrence forte.</dd>
+    <dt>Sûr</dt><dd>Au-dessus de la moyenne même avec une estimation prudente : pas un coup de chance.</dd>
+  </dl>
+  </div>
+</dialog>
+
+<script id="donnees" type="application/json">
+{
+  "exemple": true,
+  "maj": "2026-12-12",
+  "jalon": 3,
+  "coefAchat": 0.5,
+  "remise": 0.06,
+  "univers": [
+    {"cle":"Loisirs et collections","n":520,"v":239,"f":3.2,"pv":9,"pi":15},
+    {"cle":"Électronique","n":610,"v":250,"f":2.9,"pv":28,"pi":45},
+    {"cle":"Enfants","n":780,"v":296,"f":2.7,"pv":10,"pi":15},
+    {"cle":"Hommes","n":820,"v":262,"f":2.2,"pv":25,"pi":35},
+    {"cle":"Maison","n":380,"v":105,"f":1.9,"pv":14,"pi":22},
+    {"cle":"Sport","n":160,"v":47,"f":2.1,"pv":30,"pi":45},
+    {"cle":"Femmes","n":1450,"v":370,"f":1.8,"pv":15,"pi":22},
+    {"cle":"Livres et médias","n":100,"v":25,"f":1.8,"pv":5,"pi":8}
+  ],
+  "prix": [
+    {"cle":"0 à 5 €","n":610,"v":240},{"cle":"5 à 10 €","n":980,"v":372},{"cle":"10 à 20 €","n":1240,"v":434},
+    {"cle":"20 à 35 €","n":860,"v":266},{"cle":"35 à 50 €","n":480,"v":134},{"cle":"50 à 100 €","n":420,"v":105},
+    {"cle":"100 à 200 €","n":160,"v":32},{"cle":"200 € et plus","n":70,"v":11}
+  ],
+  "categories": [
+    {"cle":"Loisirs et collections › Cartes à collectionner","n":260,"v":146,"f":3.9,"pv":6,"pi":12},
+    {"cle":"Électronique › Jeux vidéo et consoles","n":310,"v":150,"f":3.4,"pv":25,"pi":40},
+    {"cle":"Enfants › Jeux et jouets","n":340,"v":160,"f":3.3,"pv":12,"pi":20},
+    {"cle":"Hommes › Chaussures","n":250,"v":105,"f":2.9,"pv":45,"pi":65},
+    {"cle":"Électronique › Téléphones portables","n":120,"v":48,"f":2.8,"pv":90,"pi":140},
+    {"cle":"Loisirs et collections › Jeux de société","n":140,"v":56,"f":2.8,"pv":15,"pi":22},
+    {"cle":"Femmes › Sacs","n":260,"v":88,"f":2.4,"pv":30,"pi":45},
+    {"cle":"Enfants › Vêtements pour filles","n":220,"v":70,"f":2.2,"pv":6,"pi":9},
+    {"cle":"Hommes › Vêtements","n":470,"v":140,"f":2.1,"pv":20,"pi":30},
+    {"cle":"Maison › Décoration","n":180,"v":50,"f":1.9,"pv":12,"pi":20},
+    {"cle":"Femmes › Chaussures","n":330,"v":90,"f":1.9,"pv":28,"pi":40},
+    {"cle":"Sport › Cyclisme","n":60,"v":17,"f":2,"pv":40,"pi":70},
+    {"cle":"Femmes › Vêtements","n":780,"v":170,"f":1.5,"pv":12,"pi":18},
+    {"cle":"Livres et médias › Livres","n":90,"v":22,"f":1.7,"pv":5,"pi":8}
+  ],
+  "marques": [
+    {"cle":"Pokémon","cat":"Loisirs et collections › Cartes à collectionner","n":150,"v":96,"f":4.5,"pv":6,"pi":12},
+    {"cle":"Lego","cat":"Enfants › Jeux et jouets","n":210,"v":122,"f":4.1,"pv":25,"pi":40},
+    {"cle":"Nintendo","cat":"Électronique › Jeux vidéo et consoles","n":130,"v":72,"f":3.9,"pv":28,"pi":42},
+    {"cle":"Salomon","cat":"Hommes › Chaussures","n":74,"v":38,"f":3.6,"pv":70,"pi":95},
+    {"cle":"Apple","cat":"Électronique › Téléphones portables","n":60,"v":30,"f":3.5,"pv":120,"pi":180},
+    {"cle":"Carhartt","cat":"Hommes › Vêtements","n":120,"v":56,"f":3.3,"pv":35,"pi":50},
+    {"cle":"Longchamp","cat":"Femmes › Sacs","n":63,"v":28,"f":3.1,"pv":40,"pi":60},
+    {"cle":"New Balance","cat":"Femmes › Chaussures","n":140,"v":60,"f":3,"pv":45,"pi":60},
+    {"cle":"Le Creuset","cat":"Maison › Arts de la table","n":38,"v":17,"f":3.1,"pv":35,"pi":55},
+    {"cle":"Ralph Lauren","cat":"Hommes › Vêtements","n":230,"v":96,"f":2.9,"pv":25,"pi":38},
+    {"cle":"Nike","cat":"Hommes › Chaussures","n":380,"v":125,"f":2.3,"pv":30,"pi":45},
+    {"cle":"Vertbaudet","cat":"Enfants › Vêtements pour filles","n":90,"v":31,"f":2.4,"pv":8,"pi":12},
+    {"cle":"Zara","cat":"Femmes › Vêtements","n":520,"v":120,"f":1.6,"pv":10,"pi":15},
+    {"cle":"Kiabi","cat":"Enfants › Vêtements pour filles","n":240,"v":42,"f":1.2,"pv":4,"pi":7},
+    {"cle":"Shein","cat":"Femmes › Vêtements","n":410,"v":60,"f":1,"pv":5,"pi":8}
+  ],
+  "mots": [
+    {"cle":"dracaufeu","cat":"Loisirs et collections › Cartes à collectionner","n":40,"v":30,"f":5.3,"pv":15,"pi":30},
+    {"cle":"switch","cat":"Électronique › Jeux vidéo et consoles","n":85,"v":47,"f":3.9,"pv":30,"pi":45},
+    {"cle":"samba","cat":"Femmes › Chaussures","n":70,"v":40,"f":4,"pv":50,"pi":70},
+    {"cle":"duplo","cat":"Enfants › Jeux et jouets","n":60,"v":32,"f":3.7,"pv":15,"pi":22},
+    {"cle":"ps5","cat":"Électronique › Jeux vidéo et consoles","n":50,"v":27,"f":3.8,"pv":35,"pi":50},
+    {"cle":"nuptse","cat":"Hommes › Vêtements","n":45,"v":24,"f":3.7,"pv":90,"pi":130},
+    {"cle":"pliage","cat":"Femmes › Sacs","n":50,"v":24,"f":3.4,"pv":40,"pi":60},
+    {"cle":"vintage","cat":"Hommes › Vêtements","n":260,"v":104,"f":2.8,"pv":18,"pi":25},
+    {"cle":"barbie","cat":"Enfants › Jeux et jouets","n":55,"v":26,"f":3.3,"pv":10,"pi":15},
+    {"cle":"cuir","cat":"Femmes › Sacs","n":210,"v":70,"f":2.3,"pv":30,"pi":45},
+    {"cle":"laine","cat":"Femmes › Vêtements","n":180,"v":65,"f":2.5,"pv":20,"pi":30},
+    {"cle":"robe","cat":"Femmes › Vêtements","n":300,"v":66,"f":1.5,"pv":10,"pi":15}
+  ],
+  "echellesPrix": {
+    "categories": [
+      {"cle":"Loisirs et collections › Cartes à collectionner","n":420,"q":[1,2,6,30,80],"casses":0.34},
+      {"cle":"Électronique › Jeux vidéo et consoles","n":390,"q":[5,8,18,40,95],"casses":0.28},
+      {"cle":"Femmes › Vêtements","n":1200,"q":[4,6,10,18,32],"casses":0.22},
+      {"cle":"Hommes › Chaussures","n":380,"q":[12,20,35,55,85],"casses":0.14},
+      {"cle":"Enfants › Jeux et jouets","n":510,"q":[3,5,10,20,40],"casses":0.12}
+    ],
+    "marques": [
+      {"cle":"Pokémon","cat":"Loisirs et collections › Cartes à collectionner","n":260,"q":[1,2,5,35,90],"casses":0.36},
+      {"cle":"Shein","cat":"Femmes › Vêtements","n":300,"q":[2,3,5,8,12],"casses":0.27},
+      {"cle":"Nike","cat":"Hommes › Chaussures","n":350,"q":[10,18,30,50,80],"casses":0.18},
+      {"cle":"Lego","cat":"Enfants › Jeux et jouets","n":240,"q":[5,10,20,40,90],"casses":0.11}
+    ]
+  },
+  "saisons": [{"nom":"Doudoune","groupe":"Vêtements","indice":[1.5,1.3,0.9,0.7,0.5,0.4,0.4,0.6,0.9,1.3,1.6,1.9],"pic":11,"creux":6,"maintenant":1.9,"conseil":"vendre","mois_conseille":null},{"nom":"Maillot de bain","groupe":"Vêtements","indice":[0.5,0.5,0.7,1,1.4,1.9,2,1.6,0.8,0.5,0.4,0.4],"pic":6,"creux":10,"maintenant":0.4,"conseil":"acheter","mois_conseille":5}],
+  "google": ["pull de noël","calendrier de l'avent","stranger things","marché de noël","soldes d'hiver","patinoire","wicked","ski"]
+}
+</script>
+<script>
+{
+  const nf = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+  const eur = (v) => v == null ? '–' : `${nf.format(v)} €`;
+  const pct = (v) => `${nf.format(v * 100)} %`;
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const wilson = (v, n, z = 1.96) => { if (!n) return 0; const p = v / n, z2 = z * z; return (p + z2 / (2 * n) - z * Math.sqrt(p * (1 - p) / n + z2 / (4 * n * n))) / (1 + z2 / n); };
+  const jours = (j) => (j === 1 ? '1 jour' : `${j} jours`);
+  const univDe = (cat) => String(cat ?? '').split(' › ')[0];
+  const sansUnivers = (cat) => String(cat ?? '').split(' › ').slice(1).join(' › ') || cat;
+  const $ = (id) => document.getElementById(id);
+  const LIENS = [
+    ['Vinted', (q) => `https://www.vinted.fr/catalog?search_text=${encodeURIComponent(q)}&order=newest_first`],
+  ];
+
+  let D, moyenne, echelle;
+  // Une seule liste : vues rapides (préréglages), tri et filtres. Modèle des sites marchands.
+  const VUES = {
+    acheter: { type: 'tout', conc: 'toutes', tend: 'sans-baisse', minN: 30, tri: 'fiable', desc: 'Ce qui se vend le mieux, sans ce qui est en chute. Appuie sur une ligne pour le détail.' },
+    concurrence: { type: 'tout', conc: 'faible', tend: 'sans-baisse', minN: 10, tri: 'fiable', desc: 'Peu d’annonces bradées : plus facile de vendre au bon prix.' },
+    hausse: { type: 'tout', conc: 'toutes', tend: 'hausse', minN: 10, tri: 'fiable', desc: 'Se vend mieux ces 3 derniers jours qu’avant.' },
+    eviter: { type: 'tout', conc: 'toutes', tend: 'toutes', minN: 10, tri: 'pire', eviter: true, desc: 'Beaucoup d’annonces et peu de ventes, ou ventes en chute : à éviter, sauf très bonne affaire.' },
+    tout: { type: 'tout', conc: 'toutes', tend: 'toutes', minN: 5, tri: 'fiable', desc: 'Tout ce qui est suivi.' },
+  };
+  const DEFAUT = { vue: 'acheter', univers: 'Tout', pmin: null, pmax: null, eviter: false, marge: false, ...VUES.acheter, texte: '' };
+  let etat = { ...DEFAUT };
+  let tous = [], affiches = 30;
+
+  const preparer = (l) => ({ ...l, taux: l.n ? l.v / l.n : 0, bas: wilson(l.v, l.n), univ: univDe(l.cat ?? l.cle) });
+  const parBas = (a, b) => b.bas - a.bas;
+  let vide = 'Rien pour ces filtres.';
+  const nf1 = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
+  const TYPES = { marque: 'Marque', mot: 'Mot', categorie: 'Catégorie', univers: 'Univers', prix: 'Prix' };
+  const niveauConc = (c) => (c == null ? null : c >= 0.25 ? 'forte' : c >= 0.15 ? 'moyenne' : 'faible');
+
+  // Fiches détail : un appui sur une ligne ouvre tout ce qu'on sait de l'article.
+  let fiches = [];
+  const noter = (l) => fiches.push(l) - 1;
+  function echelleDe(l) {
+    const E = D.echellesPrix; if (!E) return null;
+    return E.marques.find((e) => e.cle === l.cle) ?? E.categories.find((e) => e.cle === l.cle)
+      ?? (l.cat ? E.categories.find((e) => e.cle === l.cat) : null);
+  }
+  // Tendance : 3 derniers jours de mise en ligne comparés aux 7 d'avant ; série de jours sans vente.
+  function tendance(serie) {
+    if (!serie?.length) return null;
+    const somme = (xs) => xs.reduce((a, [, n, v]) => [a[0] + n, a[1] + v], [0, 0]);
+    const [nr, vr] = somme(serie.slice(-3)), [na, va] = somme(serie.slice(-10, -3));
+    let sansVente = 0, nSans = 0;
+    for (let i = serie.length - 1; i >= 0 && serie[i][2] === 0; i--) { sansVente++; nSans += serie[i][1]; }
+    if (sansVente >= 2 && nSans >= 8) return { cle: 'baisse', court: `0 vente depuis ${sansVente} jours`, long: `Aucune vente parmi les ${nSans} annonces mises en ligne ces ${sansVente} derniers jours.` };
+    if (nr < 10 || na < 10) return null;
+    const tr = vr / nr, ta = va / na;
+    if (tr < ta * 0.6 && ta - tr >= 0.08) return { cle: 'baisse', court: '↓ en baisse', long: `En baisse : ${pct(tr)} vendues ces 3 derniers jours, contre ${pct(ta)} avant.` };
+    if (tr > ta * 1.4 && tr - ta >= 0.08) return { cle: 'hausse', court: '↑ en hausse', long: `En hausse : ${pct(tr)} vendues ces 3 derniers jours, contre ${pct(ta)} avant.` };
+    return null;
+  }
+  const dateCourte = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  // Histogramme : % vendues par jour de mise en ligne (14 derniers jours), trait = moyenne de tout Vinted.
+  function histogramme(serie) {
+    if (!serie?.length) return '<p class="doux">Pas encore de jour complet.</p>';
+    const fin = new Date(`${serie.at(-1)[0]}T12:00:00`), jours = [];
+    const parDate = new Map(serie.map((e) => [e[0], e]));
+    for (let k = 13; k >= 0; k--) { const d = new Date(fin); d.setDate(d.getDate() - k); const c = d.toISOString().slice(0, 10); jours.push(parDate.get(c) ?? [c, 0, 0]); }
+    const haut = Math.max(0.2, moyenne, ...jours.map(([, n, v]) => (n ? v / n : 0))) * 1.1;
+    const barres = jours.map(([d, n, v]) => {
+      const t = n ? v / n : 0, cl = !n ? 'rien' : v === 0 ? 'zero' : n < 5 ? 'peu' : '';
+      const txt = n ? `${dateCourte(d)} : ${v} vendue${v > 1 ? 's' : ''} sur ${n} (${pct(t)})` : `${dateCourte(d)} : pas d'annonce suivie`;
+      return `<span class="j ${cl}" tabindex="0" data-bulle="${esc(txt)}" aria-label="${esc(txt)}"><i style="height:${n ? Math.max(2, t / haut * 100) : 0}%"></i></span>`;
+    }).join('');
+    const nb = serie.length;
+    return `<div class="histo">${barres}<span class="moy" style="bottom:${moyenne / haut * 100}%"></span></div>
+      <div class="histo-axe"><span>${dateCourte(jours[0][0])}</span><span>${dateCourte(jours.at(-1)[0])}</span></div>
+      <p class="doux">Barre = % vendues des annonces mises en ligne ce jour-là${moyenne ? ', pointillé = moyenne' : ''}. Rouge = aucune vente.${nb < 4 ? ' Collecte récente : la courbe se remplit chaque jour.' : ''}</p>`;
+  }
+  document.addEventListener('pointerover', (e) => { const j = e.target.closest('.histo .j'); document.querySelectorAll('.bulle').forEach((b) => b.remove()); if (j) poserBulle(j); });
+  document.addEventListener('focusin', (e) => { const j = e.target.closest('.histo .j'); document.querySelectorAll('.bulle').forEach((b) => b.remove()); if (j) poserBulle(j); });
+
+  function poserBulle(j) {
+    const i = [...j.parentNode.children].indexOf(j), n = j.parentNode.querySelectorAll('.j').length;
+    const style = i < 3 ? 'left:0;transform:none' : i > n - 4 ? 'left:auto;right:0;transform:none' : '';
+    j.insertAdjacentHTML('beforeend', `<span class="bulle" style="${style}">${esc(j.dataset.bulle)}</span>`);
+  }
+  function ouvrirFiche(l) {
+    const td = tendance(l.s);
+    const blocJours = `<h3>Ventes jour par jour</h3>${td ? `<p class="verdict ${td.cle === 'baisse' ? 'fort' : ''}">${esc(td.long)}</p>` : ''}${histogramme(l.s)}`;
+    // délai de vente : cumul des vendues à 1, 3 et 7 jours, puis invendues à 7 jours
+    let blocDelais = '';
+    if (l.dl?.length) {
+      const lignesD = l.dl.map(([J, n, v]) => n ? `<li><span>Vendu en ${jours(J)}</span><span class="piste"><i style="width:${v / n * 100}%"></i></span><b>${pct(v / n)}</b></li>` : `<li><span>Vendu en ${jours(J)}</span><span class="attente">à venir</span></li>`);
+      const [Jf, nf_, vf] = l.dl.at(-1);
+      lignesD.push(nf_ ? `<li class="invendu"><span>Pas vendu en ${jours(Jf)}</span><span class="piste"><i style="width:${(1 - vf / nf_) * 100}%"></i></span><b>${pct(1 - vf / nf_)}</b></li>` : `<li><span>Pas vendu en ${jours(Jf)}</span><span class="attente">à venir</span></li>`);
+      blocDelais = `<h3>Délai de vente</h3><ul class="delais">${lignesD.join('')}</ul><p class="doux">Les chiffres à 3 et 7 jours arrivent au fil des jours de collecte.</p>`;
+    }
+    // se vend-il à ce prix ? tranches de prix demandé, repliées par défaut
+    let blocTranches = '';
+    if (l.tp?.length) {
+      // seulement les délais déjà mesurés (pas de colonnes « à venir »)
+      const js = (l.tp[0][4] ?? []).map(([J]) => J).filter((J) => l.tp.some((t) => t[4].find((d) => d[0] === J)?.[1]));
+      const cell = (dl, J) => { const x = dl.find((d) => d[0] === J); return x && x[1] ? `<b>${pct(x[2] / x[1])}</b>` : '<span class="doux">à venir</span>'; };
+      const nom = ([a, b]) => (b == null ? `${eur(a)} et plus` : a === 0 ? `moins de ${eur(b)}` : `${eur(a)} à ${eur(b)}`);
+      blocTranches = `<details class="repli"><summary>Se vend-il à ce prix ?</summary>
+        <p class="doux">Part vendue selon le prix demandé, et en combien de temps.</p>
+        <table class="tprix"><thead><tr><th>Prix demandé</th>${js.map((J) => `<th>en ${jours(J)}</th>`).join('')}<th>annonces</th></tr></thead>
+        <tbody>${l.tp.map((t) => `<tr><td>${nom(t)}</td>${js.map((J) => `<td>${cell(t[4], J)}</td>`).join('')}<td>${nf.format(t[2])}</td></tr>`).join('')}</tbody></table></details>`;
+    }
+    const e = echelleDe(l);
+    const propre = e && e.cle === l.cle;
+    $('t-fiche').textContent = l.cle;
+    let h = l.cat ? `<p class="doux">${esc(l.cat)}</p>` : '';
+    h += `<div class="fiche-chiffre"><b>${pct(l.taux)}</b><span class="doux">vendues en ${jours(D.jalon)}</span></div>
+      <div class="barre" role="img" aria-label="moyenne ${pct(moyenne)}"><i style="width:${Math.min(100, l.taux / echelle * 100)}%"></i><span class="moy" style="left:${moyenne / echelle * 100}%"></span></div>
+      <p class="doux">Moyenne de tout Vinted : ${pct(moyenne)}${l.bas > moyenne ? ' · <span class="sur">Sûr</span>' : ''}</p>
+      ${blocJours}
+      ${blocDelais}
+      ${blocTranches}
+      <div class="cases-chiffres">
+        <div><b>${eur(l.pb ?? l.pv)}</b><span>Revente prudente (25 % des ventes les moins chères)</span></div>
+        <div><b>${eur(l.pv)}</b><span>Revente habituelle (prix médian vendu)</span></div>
+        <div><b>${(l.pb ?? l.pv) != null ? eur((l.pb ?? l.pv) * (1 - (D.remise || 0)) * D.coefAchat) : '–'}</b><span>Prix d’achat max conseillé</span></div>
+        <div><b class="c-faible">${(l.pb ?? l.pv) != null ? '≈ ' + eur((l.pb ?? l.pv) * (1 - (D.remise || 0)) * (1 - D.coefAchat)) : '–'}</b><span>Marge estimée (revente prudente)</span></div>
+        <div><b>${nf.format(l.n)}</b><span>annonces vérifiées</span></div>
+        <div><b>${l.f != null ? nf1.format(l.f) : '–'}</b><span>favoris en moyenne</span></div>
+      </div>`;
+    if (e) {
+      const [p10, , p50, , p90] = e.q, x = (v) => Math.min(100, v / (p90 || 1) * 100);
+      const niveau = e.casses >= 0.25 ? ['forte', 'fort'] : e.casses >= 0.15 ? ['moyenne', ''] : ['faible', ''];
+      h += `<h3>Prix demandés et concurrence${propre ? '' : ' (catégorie)'}</h3>
+        <div class="fourchette"><i style="left:${x(e.q[0])}%;right:0;opacity:.2"></i><i style="left:${x(e.q[1])}%;width:${x(e.q[3]) - x(e.q[1])}%"></i><b style="left:${x(p50)}%"></b></div>
+        <div class="ligne3"><span>Bas <b>${eur(p10)}</b></span><span>Médian <b>${eur(p50)}</b></span><span>Haut <b>${eur(p90)}</b></span></div>
+        <p class="verdict ${niveau[1]}">Concurrence ${niveau[0]} : ${pct(e.casses)} d'annonces bradées</p>
+        <p class="doux">Sur ${nf.format(e.n)} annonces vues.</p>`;
+    }
+    if (l.d?.sc?.length) h += `<h3>Ce qui se vend dedans</h3><p class="doux">Produits regroupés par sous-catégorie Vinted, toutes affichées (faire défiler).</p><ul class="detail">${l.d.sc.map(([nom, n, v]) => `<li><span>${esc(nom)}</span><small>${v} vendue${v > 1 ? 's' : ''} sur ${n}</small><b>${pct(n ? v / n : 0)}</b></li>`).join('')}</ul>`;
+    if (l.d?.vt?.length) h += `<h3>Annonces vendues (${l.d.vt.length})</h3><ul class="detail">${l.d.vt.map(([t, p, m]) => `<li><span>${esc(t)}${m && l.type !== 'marque' ? ` <small class="doux">· ${esc(m)}</small>` : ''}</span><b>${eur(p)}</b></li>`).join('')}</ul>`;
+    h += `<a class="action" href="${esc(LIENS[0][1](l.cle))}" target="_blank" rel="noopener">Voir sur Vinted</a>`;
+    $('fiche-corps').innerHTML = h;
+    ouvrir($('feuille-fiche'));
+  }
+  document.addEventListener('click', (e) => {
+    const c = e.target.closest('[data-f]'); if (!c || e.target.closest('a')) return;
+    const l = fiches[Number(c.dataset.f)]; if (l) ouvrirFiche(l);
+  });
+
+  function passe(l, minN) {
+    const e = etat;
+    if (e.type === 'tout' ? !['marque', 'mot', 'categorie'].includes(l.type) : l.type !== e.type) return false;
+    if (e.univers !== 'Tout' && l.univ !== e.univers) return false;
+    if (e.texte && !`${l.cle} ${l.cat ?? ''}`.toLowerCase().includes(e.texte)) return false;
+    if (l.n < minN) return false;
+    if (e.conc !== 'toutes' && niveauConc(l.conc) !== e.conc) return false;
+    if (e.tend === 'hausse' && l.tend !== 'hausse') return false;
+    if (e.tend === 'sans-baisse' && l.tend === 'baisse') return false;
+    if (e.pmin != null && !(l.pv >= e.pmin)) return false;
+    if (e.pmax != null && !(l.pv <= e.pmax)) return false;
+    if (e.eviter && !((l.n >= 30 && wilson(l.v, l.n, -1.96) < moyenne) || l.tend === 'baisse')) return false;
+    return true;
+  }
+  const TRIS = {
+    fiable: parBas,
+    taux: (a, b) => b.taux - a.taux,
+    'revente-haut': (a, b) => (b.pv ?? -1) - (a.pv ?? -1),
+    'revente-bas': (a, b) => (a.pv ?? 1e9) - (b.pv ?? 1e9),
+    conc: (a, b) => (a.conc ?? 2) - (b.conc ?? 2),
+    annonces: (a, b) => b.n - a.n,
+    pire: (a, b) => a.taux - b.taux,
+  };
+  // Prix et concurrence : échelle des prix demandés par catégorie ou marque, triée par part d'annonces bradées.
+  function itemPrix(e, i) {
+    const [p10, p25, p50, p75, p90] = e.q, x = (v) => Math.min(100, v / (p90 || 1) * 100);
+    const nc = niveauConc(e.casses), lien = tous.find((l) => l.cle === e.cle && ['marque', 'categorie'].includes(l.type));
+    return `<li class="item"${lien ? ` data-f="${noter(lien)}"` : ''}>
+      <div class="ligne1"><span class="rang">${i + 1}</span><div class="nom">${esc(e.cle)}<small>${e.cat && e.cat !== e.cle ? esc(sansUnivers(e.cat)) + ' · ' : ''}${nf.format(e.n)} annonces vues</small></div><div class="pct c-${nc}">${pct(e.casses)}<small>bradées</small></div></div>
+      <div class="fourchette" role="img" aria-label="Prix de ${eur(p10)} à ${eur(p90)}, médian ${eur(p50)}"><i style="left:${x(p10)}%;right:0;opacity:.2"></i><i style="left:${x(p25)}%;width:${x(p75) - x(p25)}%"></i><b style="left:${x(p50)}%"></b></div>
+      <div class="ligne3"><span>Bas <b>${eur(p10)}</b></span><span>Médian <b>${eur(p50)}</b></span><span>Haut <b>${eur(p90)}</b></span><span class="conc c-${nc}">Concurrence ${nc}</span></div></li>`;
+  }
+  function remplirPrix(id, liste) {
+    const l = liste.filter((e) => (etat.univers === 'Tout' || univDe(e.cat || e.cle) === etat.univers) && (!etat.texte || `${e.cle} ${e.cat ?? ''}`.toLowerCase().includes(etat.texte)))
+      .sort((a, b) => b.casses - a.casses);
+    $(id).innerHTML = l.length ? l.map(itemPrix).join('') : `<li class="vide">${D.echellesPrix ? 'Rien pour ce filtre.' : 'Pas encore assez d’annonces vues.'}</li>`;
+  }
+  function ligneResultat(l, i) {
+    const titre = l.type === 'categorie' ? sansUnivers(l.cle) : l.cle;
+    const sous = [TYPES[l.type], l.type === 'categorie' ? univDe(l.cle) : l.cat ? sansUnivers(l.cat) : '', `${nf.format(l.n)} annonce${l.n > 1 ? 's' : ''}`].filter(Boolean).join(' · ');
+    const nc = niveauConc(l.conc);
+    const meta = [l.pv != null ? `<span>Revente <b>${eur(l.pb ?? l.pv)}</b>${l.pb != null && l.pb !== l.pv ? ` à <b>${eur(l.pv)}</b>` : ''}</span>` : '', nc ? `<span class="conc c-${nc}">Concurrence ${nc}</span>` : ''].join('');
+    const t = l.tend ? tendance(l.s) : null;
+    return `<li><button type="button" class="ligne-top" data-f="${noter(l)}"><span class="rang">${i + 1}</span><span class="nom">${esc(titre)}<small>${esc(sous)}</small>${meta ? `<span class="meta">${meta}</span>` : ''}</span><span class="pct">${pct(l.taux)}<small>${t ? `<span class="tend ${t.cle}">${t.court}</span>` : 'vendues'}</small></span><span class="chevron"></span></button></li>`;
+  }
+  function dessinerMoi() {
+    const m = D.moi; if (!m) { $('bloc-moi').innerHTML = ''; return; }
+    const r = m.resume, e0 = (v) => (v == null ? '—' : Math.round(v) + ' €');
+    const kpi = [[e0(r.chiffre_affaires), r.ventes_finalisees + ' ventes finalisées'], [e0(r.panier_moyen), 'panier moyen'], [(r.delai_median_jours ?? '—') + ' j', 'délai de vente médian'], [r.annonces_en_ligne, 'annonces en ligne'], [r.en_route + r.a_expedier, 'à expédier ou en route'], [r.annulees, 'annulées']];
+    const tab = (titre, lignes) => '<h3>' + titre + '</h3><table><tr><th></th><th class="num">Ventes</th><th class="num">CA</th><th class="num">Panier</th><th class="num">Délai</th></tr>' + lignes.map((x) => '<tr><td>' + esc(x.nom) + '</td><td class="num">' + x.ventes + '</td><td class="num">' + x.ca + ' €</td><td class="num">' + (x.panier ?? '—') + ' €</td><td class="num">' + (x.delai_jours ?? '—') + ' j</td></tr>').join('') + '</table>';
+    const stock = (m.stock ?? []).map((s) => '<div class="stock-l"><span class="t">' + esc(s.article) + '</span><span class="m">' + (s.prix ?? '—') + ' € · ' + (s.vues ?? 0) + ' vues · ' + (s.favoris ?? 0) + ' favoris · ' + (s.jours ?? '—') + ' jours en ligne' + (s.marche ? ' · marché : ' + s.marche.revente_habituelle + ' € habituel, ' + Math.round((s.marche.taux_vendu ?? 0) * 100) + ' % vendus' : '') + '</span>' + (s.conseils.length ? s.conseils.map((c) => '<span class="c">' + esc(c) + '</span>').join('') : '<span class="m">Rien à signaler</span>') + '</div>').join('');
+    const pistes = (m.pistes ?? []).length ? '<h3>Pistes : marques qui se vendent bien sur Vinted et que tu n’as pas encore vendues</h3><table>' + m.pistes.map((p) => '<tr><td>' + esc(p.marque) + '</td><td class="num">' + Math.round(p.taux_vendu * 100) + ' % vendus</td><td class="num">revente prudente ' + p.revente_prudente + ' €</td></tr>').join('') + '</table>' : '';
+    $('bloc-moi').innerHTML = '<div class="moi"><p class="doux">Ton suivi de ventes, comparé à ce qu’on observe sur Vinted. Mis à jour le ' + esc(m.maj) + '.</p><div class="moi-kpi">' + kpi.map(([v, l]) => '<div><b>' + v + '</b><small>' + l + '</small></div>').join('') + '</div>'
+      + '<h3>Tes annonces en ligne</h3>' + stock + tab('Par catégorie', m.par_categorie) + tab('Par marque', m.par_marque) + pistes
+      + '<p class="conf">Données personnelles : visibles seulement avec le mot de passe. Les prix d’achat ne sont pas renseignés, le bénéfice est donc égal au prix de vente.</p></div>';
+  }
+  function dessiner() {
+    fiches = [];
+    const google = etat.vue === 'google', vprix = etat.vue === 'prix', vmoi = etat.vue === 'moi';
+    $('bloc-moi').hidden = !vmoi;
+    $('bloc-google').hidden = !google; $('bloc-prix').hidden = !vprix; $('resultats').hidden = google || vprix || vmoi;
+    $('tri').parentNode.hidden = google || vprix || vmoi; $('btn-filtrer').hidden = google || vprix || vmoi; $('compte').hidden = google || vprix || vmoi; $('outils').hidden = google || vmoi;
+    if (vmoi) { $('vue-texte').textContent = ''; $('voir-plus').hidden = true; dessinerMoi(); return; }
+    if (vprix) { $('vue-texte').textContent = ''; $('voir-plus').hidden = true; remplirPrix('prix-categories', D.echellesPrix?.categories ?? []); remplirPrix('prix-marques', D.echellesPrix?.marques ?? []); return; }
+    $('vue-texte').textContent = google ? '' : etat.vue ? VUES[etat.vue].desc : 'Filtres personnalisés.';
+    if (google) { $('voir-plus').hidden = true; return; }
+    let liste = tous.filter((l) => passe(l, etat.minN));
+    // début de collecte : pas encore 30 annonces par ligne → on descend à 10, signalé comme provisoire
+    let note = '';
+    if (!liste.length && etat.minN > 10 && moyenne) { liste = tous.filter((l) => passe(l, 10)); if (liste.length) note = ' Classement provisoire : encore peu d’annonces vérifiées.'; }
+    $('vue-texte').textContent += note;
+    liste.sort(TRIS[etat.tri] ?? parBas);
+    $('compte').textContent = `${nf.format(liste.length)} résultat${liste.length > 1 ? 's' : ''}`;
+    $('resultats').innerHTML = liste.length ? liste.slice(0, affiches).map(ligneResultat).join('') : `<li class="vide">${vide}</li>`;
+    $('voir-plus').hidden = liste.length <= affiches;
+    $('voir-plus').textContent = `Voir plus (${nf.format(liste.length - affiches)})`;
+    $('voir-resultats').textContent = `Voir ${nf.format(liste.length)} résultat${liste.length > 1 ? 's' : ''}`;
+  }
+
+  // Exemple seulement : séries jour par jour inventées (une ligne en chute pour montrer l'alerte).
+  const DETAILS_EXEMPLE = {
+    'Loisirs et collections › Cartes à collectionner': { sc: [['Cartes Pokémon › Cartes à l’unité', 120, 78], ['Cartes Pokémon › Boosters et displays', 60, 41], ['Cartes One Piece', 40, 18], ['Cartes Yu-Gi-Oh!', 40, 9]], vt: [['Dracaufeu ex 199/165 151', 35, 'Pokémon'], ['Display Écarlate et Violet scellé', 160, 'Pokémon'], ['Lot 50 cartes Pokémon', 8, 'Pokémon'], ['Luffy Gear 5 OP05', 22, 'Bandai']] },
+    'Enfants › Jeux et jouets': { sc: [['Lego › Sets complets', 90, 58], ['Duplo', 60, 33], ['Playmobil', 70, 21], ['Peluches', 120, 30]], vt: [['Lego Star Wars 75301 complet', 25, 'Lego'], ['Duplo ferme 10869', 15, 'Lego'], ['Playmobil caserne pompiers', 20, 'Playmobil']] },
+    'Pokémon': { sc: [['Cartes à l’unité', 90, 62], ['Boosters et displays', 40, 28], ['Peluches', 20, 6]], vt: [['Dracaufeu ex 199/165', 35, null], ['ETB Évolutions Prismatiques', 65, null], ['Lot 100 cartes communes', 6, null]] },
+    'Lego': { sc: [['Star Wars', 50, 34], ['Technic', 30, 18], ['City', 60, 26], ['Friends', 40, 12]], vt: [['Faucon Millenium 75257', 70, null], ['Technic Porsche 42096', 60, null], ['Lot 2 kg briques en vrac', 18, null]] },
+    'dracaufeu': { sc: [['Cartes à l’unité', 34, 27], ['Peluches', 6, 3]], vt: [['Dracaufeu VMAX 020/189', 28, 'Pokémon'], ['Dracaufeu ex 223/197 Flammes Obsidiennes', 45, 'Pokémon']] },
+  };
+  function inventerSeries(d) {
+    for (const l of [...d.categories, ...d.marques, ...d.mots]) if (DETAILS_EXEMPLE[l.cle]) l.d = DETAILS_EXEMPLE[l.cle];
+    for (const l of [...d.univers, ...d.categories, ...d.marques, ...d.mots]) { if (l.pv != null) { l.pb = Math.round(l.pv * 0.7); const p = l.pv, t = l.n ? l.v / l.n : 0, q = Math.round(l.n / 4); l.tp = [[0, Math.round(p * 0.6), q, 0, [[1, q, Math.round(q * t * 0.8)], [3, q, Math.round(q * t * 1.5)], [7, 0, 0]]], [Math.round(p * 0.6), p, q, 0, [[1, q, Math.round(q * t * 0.6)], [3, q, Math.round(q * t * 1.2)], [7, 0, 0]]], [p, Math.round(p * 1.6), q, 0, [[1, q, Math.round(q * t * 0.35)], [3, q, Math.round(q * t * 0.8)], [7, 0, 0]]], [Math.round(p * 1.6), null, q, 0, [[1, q, Math.round(q * t * 0.15)], [3, q, Math.round(q * t * 0.4)], [7, 0, 0]]]]; } const t = l.n ? l.v / l.n : 0; l.dl = [[1, l.n, Math.round(l.n * t * 0.55)], [3, l.n, l.v], [7, Math.round(l.n * 0.8), Math.round(l.n * 0.8 * Math.min(0.95, t * 1.35))]]; }
+    let g = 7; const alea = () => ((g = (g * 16807) % 2147483647) / 2147483647);
+    const fin = new Date(`${d.maj}T12:00:00`);
+    for (const l of [...d.univers, ...d.categories, ...d.marques, ...d.mots]) {
+      const base = l.n ? l.v / l.n : 0, chute = l.cle === 'switch';
+      l.s = Array.from({ length: 14 }, (_, k) => {
+        const j = new Date(fin); j.setDate(j.getDate() - 14 + k);
+        const n = Math.max(3, Math.round(l.n / 14 * (0.6 + alea() * 0.8)));
+        const t = chute && k >= 10 ? 0 : Math.min(1, base * (0.6 + alea() * 0.8));
+        return [j.toISOString().slice(0, 10), n, Math.round(n * t)];
+      });
+    }
+  }
+  let reelles = null;
+  function charger(donnees) {
+    if (!donnees.exemple) reelles = JSON.stringify(donnees);
+    $('bandeau-exemple').hidden = !(donnees.exemple && reelles);
+    D = donnees;
+    for (const k of ['univers', 'prix', 'categories', 'marques', 'mots']) D[k] = (D[k] ?? []).map(preparer);
+    for (const l of D.univers) l.univ = l.cle;
+    if (D.exemple) inventerSeries(D);
+    const n = D.univers.reduce((s, l) => s + l.n, 0);
+    const v = D.univers.reduce((s, l) => s + l.v, 0);
+    moyenne = n ? v / n : 0;
+    echelle = Math.max(0.1, ...[...D.marques, ...D.mots, ...D.categories, ...D.univers, ...D.prix].map((l) => l.taux)) * 1.05;
+    document.querySelectorAll('.jalon').forEach((e) => { e.textContent = jours(D.jalon); });
+    $('note').hidden = true;
+    $('maj').textContent = `${D.exemple ? 'exemple · ' : ''}${new Date(`${D.maj}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`;
+    choisies = new Set(D.choix ?? choisies);
+    dessinerChoix();
+    const MOIS_C = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'], MOIS_L = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    const moisNow = new Date().getMonth();
+    $('saisons').innerHTML = (D.saisons ?? []).map((s) => {
+      const max = Math.max(...s.indice, 1.2);
+      const etiq = s.conseil === 'acheter' ? 'Acheter maintenant (intérêt bas), revendre vers ' + MOIS_L[s.mois_conseille] : s.conseil === 'vendre' ? 'Période haute : bon moment pour vendre' : 'Pic en ' + MOIS_L[s.pic];
+      return '<li><div class="s-tete"><span><span class="s-nom">' + esc(s.nom) + '</span> <span class="s-groupe">' + esc(s.groupe) + '</span></span><span class="s-etiq">' + etiq + '</span></div>'
+        + '<div class="s-barres" role="img" aria-label="Indice par mois, pic en ' + MOIS_L[s.pic] + '">' + s.indice.map((v, i) => '<i class="' + (i === moisNow ? 'act' : '') + '" style="height:' + Math.round((v / max) * 100) + '%" title="' + MOIS_L[i] + ' : ' + v.toFixed(2) + '"></i>').join('') + '</div>'
+        + '<div class="s-mois">' + MOIS_C.map((m) => '<span>' + m[0].toUpperCase() + '</span>').join('') + '</div></li>';
+    }).join('') || '<li>Pas encore relevé : les premiers termes arrivent sur quelques jours.</li>';
+    $('puce-moi').hidden = !D.moi;
+    $('google').innerHTML = (D.google ?? []).map((g) => `<li>${esc(g)}</li>`).join('') || '<li>Pas encore relevé.</li>';
+
+    $('voir-exemple').hidden = true;
+    if (!n) {
+      // vraies données, mais aucune annonce encore arrivée à son jour de vérification
+      // la collecte passe chaque jour à 9 h UTC : premiers résultats au premier passage après le jalon
+      let prevu = null;
+      if (D.debut) {
+        const t = Date.parse(D.debut) + D.jalon * 86400000;
+        const passage = new Date(t); passage.setUTCHours(9, 0, 0, 0);
+        if (passage.getTime() < t) passage.setUTCDate(passage.getUTCDate() + 1);
+        prevu = passage.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+      }
+      const quand = prevu ? `le ${prevu}` : 'dans quelques jours';
+      $('note').hidden = false;
+      $('note-texte').textContent = `Pas encore de résultat : l'outil suit ${nf.format(D.enObservation ?? 0)} annonces mises en ligne récemment et regarde lesquelles sont vendues. Premiers chiffres ${quand}.`;
+      $('voir-exemple').hidden = false;
+      vide = `Pas encore de résultat. Premiers chiffres ${quand}.`;
+    } else vide = 'Rien pour ces filtres. Essaie la vue « Tout » ou retire un filtre.';
+
+    if (n) $('note').hidden = !D.provisoire;
+    if (n) $('note-texte').textContent = D.provisoire ? `Premiers résultats, à ${jours(D.jalon)} : provisoires. Les chiffres à ${jours(D.jalonFinal ?? 3)}, plus complets, prendront le relais.` : '';
+    $('resume').textContent = n ? `En moyenne, ${pct(moyenne)} des annonces se vendent en ${jours(D.jalon)} · ${nf.format(n)} annonces vérifiées` : '';
+
+    $('f-univers').innerHTML = ['Tout', ...D.univers.map((l) => l.cle)].map((u) => `<button type="button" class="puce" data-v="${esc(u)}">${esc(u)}</button>`).join('');
+    const avec = (ls, type) => ls.map((l) => ({ ...l, type, ...(type === 'categorie' ? { cat: l.cle } : {}) }));
+    tous = [...avec(D.marques, 'marque'), ...avec(D.mots, 'mot'), ...avec(D.categories, 'categorie'), ...avec(D.univers, 'univers'), ...avec(D.prix, 'prix')];
+    for (const l of tous) {
+      const e = ['univers', 'prix'].includes(l.type) ? null : echelleDe(l);
+      l.conc = e?.casses ?? null; l.tend = tendance(l.s)?.cle ?? null;
+    }
+    majCommandes(); dessiner();
+  }
+
+  // Choix des catégories : enregistré par le relais du site (api/categories), lu par la collecte suivante.
+  let choisies = new Set();
+  // Aucun choix enregistré = tout Vinted = toutes les cases cochées.
+  const tousIds = () => (D?.categoriesDisponibles ?? []).map((c) => c.id);
+  function dessinerChoix() {
+    const dispo = D?.categoriesDisponibles ?? [];
+    if (!choisies.size) choisies = new Set(tousIds());
+    const indispo = !dispo.length || !!D.exemple;
+    $('choix-indispo').hidden = !indispo; $('choix').hidden = indispo; $('choix-pied').hidden = indispo;
+    const groupes = new Map();
+    for (const c of dispo) { const [u, nom] = c.nom.split(' › '); if (!groupes.has(u)) groupes.set(u, []); groupes.get(u).push({ ...c, court: nom }); }
+    $('choix').innerHTML = [...groupes].map(([u, cs]) => `<details><summary>${esc(u)}<span class="nb"></span></summary><div class="cases">${cs.map((c) =>
+      `<div class="cat"><label><input type="checkbox" value="${c.id}"${choisies.has(c.id) ? ' checked' : ''}>${esc(c.court)}</label><button type="button" class="info" data-nom="${esc(c.nom)}" aria-expanded="false" aria-label="Exemples de produits : ${esc(c.court)}">ⓘ</button></div>`).join('')}</div></details>`).join('');
+    compter();
+  }
+  function compter() {
+    const n = choisies.size;
+    $('choix').querySelectorAll('details').forEach((d) => { const k = d.querySelectorAll('input:checked').length; const t = d.querySelectorAll('input').length; d.querySelector('.nb').textContent = `${k} sur ${t}`; d.querySelector('.nb').style.color = k ? '' : 'var(--doux)'; });
+    const tout = n === tousIds().length;
+    $('tout-cocher').textContent = tout ? 'Tout décocher' : 'Tout cocher';
+    $('choix-etat').textContent = tout ? 'Toutes cochées : tout Vinted' : n ? `${n} catégorie${n > 1 ? 's' : ''} cochée${n > 1 ? 's' : ''}` : 'Coche au moins une catégorie';
+    $('enregistrer').disabled = !motDePasse || !n;
+    if (!motDePasse) $('choix-etat').textContent += ' · enregistrement possible sur le site en ligne';
+  }
+  async function chargerChoix() {
+    choisies = new Set(D?.choix ?? []);
+    try {
+      const r = await fetch('api/categories', { headers: { 'x-mot-de-passe': motDePasse }, cache: 'no-store' });
+      if (r.ok) choisies = new Set((await r.json()).categories);
+    } catch {}
+    dessinerChoix();
+  }
+  // ⓘ : exemples de produits déjà vus dans la catégorie (au toucher, ou au survol sur ordinateur)
+  function popExemples(b) {
+    const ex = D?.exemplesCategories?.[b.dataset.nom];
+    const corps = ex ? `${ex.sc?.length ? `<b>On y trouve</b><p class="sc">${ex.sc.map(esc).join(' · ')}</p>` : ''}<b>Exemples vus (${nf.format(ex.n)} annonces)</b><ul>${ex.t.map(([t, p]) => `<li>${esc(t)}${p != null ? ` · ${eur(p)}` : ''}</li>`).join('')}</ul>` : '<span class="doux">Pas encore d’annonce vue dans cette catégorie : elle passera dans la rotation des prochains jours.</span>';
+    return `<div class="pop" role="tooltip">${corps}</div>`;
+  }
+  const fermerPops = (sauf) => document.querySelectorAll('#choix .info[aria-expanded=true]').forEach((b) => { if (b !== sauf) { b.setAttribute('aria-expanded', 'false'); b.parentNode.querySelector('.pop')?.remove(); } });
+  const montrerPop = (b) => { fermerPops(b); if (b.getAttribute('aria-expanded') === 'true') return; b.setAttribute('aria-expanded', 'true'); b.insertAdjacentHTML('afterend', popExemples(b)); };
+  $('choix').addEventListener('click', (e) => {
+    const b = e.target.closest('.info'); if (!b) { if (!e.target.closest('.pop')) fermerPops(); return; }
+    if (e.pointerType === 'mouse') { montrerPop(b); return; }
+    if (b.getAttribute('aria-expanded') === 'true') fermerPops(); else montrerPop(b);
+  });
+  // survol à la souris (même sur un ordinateur à écran tactile) ; au doigt, c'est l'appui qui ouvre
+  $('choix').addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse') return; const b = e.target.closest('.info'); if (b) montrerPop(b); });
+  $('choix').addEventListener('pointerout', (e) => { if (e.pointerType !== 'mouse') return; const c = e.target.closest('.cat'); if (c && !c.contains(e.relatedTarget)) fermerPops(); });
+  $('tout-cocher').addEventListener('click', () => {
+    choisies = new Set(choisies.size === tousIds().length ? [] : tousIds());
+    $('choix').querySelectorAll('input').forEach((i) => { i.checked = choisies.has(Number(i.value)); });
+    compter();
+  });
+  $('choix').addEventListener('change', (e) => {
+    const id = Number(e.target.value);
+    if (e.target.checked) choisies.add(id); else choisies.delete(id);
+    compter();
+  });
+  $('enregistrer').addEventListener('click', async () => {
+    $('enregistrer').disabled = true;
+    try {
+      const r = await fetch('api/categories', { method: 'PUT', headers: { 'x-mot-de-passe': motDePasse, 'content-type': 'application/json' }, body: JSON.stringify({ categories: choisies.size === tousIds().length ? [] : [...choisies] }) });
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).erreur ?? r.status);
+      $('choix-etat').textContent = 'Enregistré. Pris en compte à la prochaine collecte, chaque matin vers 10 h.';
+    } catch (err) {
+      $('choix-etat').textContent = `Échec de l'enregistrement (${err.message}). Réessaie plus tard.`;
+    }
+    $('enregistrer').disabled = false;
+  });
+
+  // Synchronise les commandes (vues, tri, filtres) avec l'état.
+  function majCommandes() {
+    document.querySelectorAll('#vues .puce').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vue === etat.vue)));
+    document.querySelectorAll('.filtres[data-filtre] .puce').forEach((b) => b.setAttribute('aria-pressed', String(String(etat[b.parentNode.dataset.filtre]) === b.dataset.v)));
+    $('tri').value = etat.tri;
+    $('cherche').value = etat.texte; $('pmin').value = etat.pmin ?? ''; $('pmax').value = etat.pmax ?? '';
+    majActifs();
+  }
+  function changer(modif) {
+    const vue = modif.vue;
+    if (vue && VUES[vue]) { const { desc, ...p } = VUES[vue]; etat = { ...etat, eviter: false, marge: false, ...p, vue }; }
+    else if (vue === 'google' || vue === 'prix' || vue === 'moi') etat = { ...etat, vue };
+    else { etat = { ...etat, ...modif }; if (!('texte' in modif) && !('univers' in modif) && !('pmin' in modif) && !('pmax' in modif)) etat.vue = null; }
+    affiches = 30;
+    majCommandes(); dessiner();
+  }
+  $('vues').addEventListener('click', (e) => { const b = e.target.closest('.puce'); if (b) changer({ vue: b.dataset.vue }); });
+  $('tri').addEventListener('change', (e) => changer({ tri: e.target.value }));
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('.filtres[data-filtre] .puce'); if (!b) return;
+    const f = b.parentNode.dataset.filtre;
+    changer({ [f]: f === 'minN' ? Number(b.dataset.v) : b.dataset.v, ...(f !== 'univers' ? { eviter: false } : {}) });
+  });
+  const borne = (v) => (v === '' || isNaN(Number(v)) ? null : Number(v));
+  $('pmin').addEventListener('input', (e) => changer({ pmin: borne(e.target.value) }));
+  $('pmax').addEventListener('input', (e) => changer({ pmax: borne(e.target.value) }));
+  $('cherche').addEventListener('input', (e) => changer({ texte: e.target.value.trim().toLowerCase() }));
+  $('cherche').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('feuille-filtres').close(); });
+  $('prix-onglets').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    $('prix-onglets').querySelectorAll('button').forEach((o) => o.setAttribute('aria-selected', String(o === b)));
+    for (const id of ['prix-categories', 'prix-marques']) $(id).hidden = id !== b.dataset.p;
+  });
+  $('voir-plus').addEventListener('click', () => { affiches += 30; dessiner(); });
+
+  // Filtres actifs (hors vue rapide) : rappelés sous la barre, retirables d'un geste.
+  function majActifs() {
+    const a = [];
+    const base = etat.vue && VUES[etat.vue] ? VUES[etat.vue] : VUES.tout;
+    if (etat.univers !== 'Tout') a.push(['univers', etat.univers]);
+    if (etat.texte) a.push(['texte', `« ${etat.texte} »`]);
+    const liste = !['prix', 'google', 'moi'].includes(etat.vue);
+    if (liste && etat.type !== base.type) a.push(['type', document.querySelector(`[data-filtre=type] [data-v="${etat.type}"]`)?.textContent]);
+    if (liste && etat.conc !== base.conc) a.push(['conc', `Concurrence ${etat.conc}`]);
+    if (liste && etat.tend !== base.tend) a.push(['tend', etat.tend === 'hausse' ? 'En hausse' : etat.tend === 'sans-baisse' ? 'Sans les baisses' : 'Toutes tendances']);
+    if (liste && (etat.pmin != null || etat.pmax != null)) a.push(['prix', `Revente ${etat.pmin ?? 0} à ${etat.pmax ?? '∞'} €`]);
+    if (liste && etat.minN !== base.minN) a.push(['minN', `${etat.minN} annonces et +`]);
+    $('actifs').hidden = !a.length;
+    $('actifs').innerHTML = a.map(([k, t]) => `<button type="button" class="actif" data-k="${k}" aria-label="Retirer le filtre ${esc(t)}">${esc(t)}<span aria-hidden="true">✕</span></button>`).join('');
+    $('nb-filtres').hidden = !a.length; $('nb-filtres').textContent = a.length;
+  }
+  function retirer(k) {
+    const base = etat.vue && VUES[etat.vue] ? VUES[etat.vue] : VUES.tout;
+    const m = { univers: { univers: 'Tout' }, texte: { texte: '' }, prix: { pmin: null, pmax: null } }[k] ?? { [k]: base[k] };
+    etat = { ...etat, ...m }; affiches = 30; majCommandes(); dessiner();
+  }
+  $('actifs').addEventListener('click', (e) => { const b = e.target.closest('.actif'); if (b) retirer(b.dataset.k); });
+  $('effacer').addEventListener('click', () => { etat = { ...DEFAUT }; affiches = 30; majCommandes(); dessiner(); });
+
+  // Ordinateur : filtres toujours visibles dans la colonne de gauche ; téléphone : dans la feuille « Filtrer ».
+  const large = matchMedia('(min-width: 900px)');
+  function placerFiltres() {
+    $(large.matches ? 'place-cherche' : 'filtres-contenu').prepend($('bloc-cherche'));
+    if (large.matches) $('place-univers').append($('bloc-univers')); else $('bloc-cherche').after($('bloc-univers'));
+    if (large.matches && $('feuille-filtres').open) $('feuille-filtres').close();
+  }
+  $('feuille-filtres-corps').append($('filtres-contenu'));
+  large.addEventListener('change', placerFiltres); placerFiltres();
+
+  // Feuilles du bas : la poignée se tire pour agrandir, réduire ou fermer ; un appui bascule la taille.
+  const ouvrir = (d) => { d.dataset.taille = d.dataset.defaut; d.style.removeProperty('--h'); d.showModal(); };
+  $('btn-filtrer').addEventListener('click', () => ouvrir($('feuille-filtres')));
+  $('ouvrir-reglages').addEventListener('click', () => ouvrir($('feuille-reglages')));
+  $('ouvrir-aide').addEventListener('click', () => ouvrir($('feuille-aide')));
+  document.querySelectorAll('dialog.feuille').forEach((d) => {
+    d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('.fermer,[data-fermer]')) d.close(); });
+    for (const zone of d.querySelectorAll('.poignee,.feuille-tete')) {
+      let y0 = null, h0 = 0;
+      zone.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; y0 = e.clientY; h0 = d.getBoundingClientRect().height; zone.setPointerCapture(e.pointerId); d.classList.add('glisse'); });
+      zone.addEventListener('pointermove', (e) => { if (y0 != null) d.style.setProperty('--h', `${Math.max(60, Math.min(innerHeight * 0.94, h0 + y0 - e.clientY))}px`); });
+      const fin = (e) => {
+        if (y0 == null) return;
+        const h = d.getBoundingClientRect().height, bouge = Math.abs(e.clientY - y0) > 6;
+        y0 = null; d.classList.remove('glisse'); d.style.removeProperty('--h');
+        if (!bouge) { if (zone.classList.contains('poignee')) d.dataset.taille = d.dataset.taille === 'grand' ? 'moyen' : 'grand'; return; }
+        if (h < innerHeight * 0.3) d.close(); else d.dataset.taille = h > innerHeight * 0.75 ? 'grand' : 'moyen';
+      };
+      zone.addEventListener('pointerup', fin); zone.addEventListener('pointercancel', fin);
+    }
+  });
+  const iaMsg = (t) => { $('ia-msg').textContent = t; };
+  const iaIcone = $('ia-icone'), iaIconeHtml = iaIcone.innerHTML;
+  const iaIconeEtat = (texte, titre) => { iaIcone.textContent = texte; iaIcone.title = titre; setTimeout(() => { iaIcone.innerHTML = iaIconeHtml; iaIcone.title = 'Télécharger pour une IA (JSON)'; }, 2500); };
+  iaIcone.addEventListener('click', () => $('ia-telecharger').click());
+  $('ia-telecharger').addEventListener('click', async () => {
+    if (!motDePasse || location.protocol === 'file:') { iaIconeEtat('!', 'Disponible seulement sur le site en ligne, avec les vraies données.'); return iaMsg('Disponible seulement sur le site en ligne, avec les vraies données.'); }
+    try {
+      const r = await fetch('/api/ia', { headers: { 'x-mot-de-passe': motDePasse } });
+      if (!r.ok) throw new Error(r.status);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(await r.blob()); a.download = 'veille-revente-pour-ia.json'; a.click();
+      iaMsg('Fichier téléchargé.'); iaIconeEtat('✓', 'Fichier téléchargé');
+    } catch { iaMsg('Téléchargement impossible pour le moment.'); iaIconeEtat('!', 'Téléchargement impossible pour le moment'); }
+  });
+  $('ia-lien').addEventListener('click', async () => {
+    const texte = 'Les données de ma veille revente Vinted sont ici : ' + location.origin + '/api/ia (requête GET avec l’en-tête HTTP « x-mot-de-passe: <mot de passe> » ; je te donne le mot de passe séparément). La réponse est un JSON avec un mode d’emploi (« lisez_moi »).';
+    try { await navigator.clipboard.writeText(texte); iaMsg('Instructions copiées (sans le mot de passe).'); }
+    catch { iaMsg('Copie impossible.'); }
+  });
+  $('aide-exemple').addEventListener('click', () => { $('feuille-aide').close(); $('voir-exemple').click(); });
+  $('voir-exemple').addEventListener('click', (e) => { e.preventDefault(); etat = { ...DEFAUT }; charger(JSON.parse($('donnees').textContent)); window.scrollTo({ top: 0 }); });
+  $('retour').addEventListener('click', () => { etat = { ...DEFAUT }; charger(JSON.parse(reelles)); window.scrollTo({ top: 0 }); });
+
+  // Thème : automatique (réglage du téléphone), clair ou sombre ; retenu sur l'appareil.
+  const THEMES = ['auto', 'light', 'dark'], NOMS_THEMES = { auto: 'automatique', light: 'clair', dark: 'sombre' };
+  function appliquerTheme(t) {
+    if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+    $('theme').setAttribute('aria-label', `Thème : ${NOMS_THEMES[t]}`); $('theme').title = `Thème : ${NOMS_THEMES[t]}`;
+  }
+  let theme = localStorage.getItem('veille-theme') ?? 'auto';
+  appliquerTheme(theme);
+  $('theme').addEventListener('click', () => { theme = THEMES[(THEMES.indexOf(theme) + 1) % 3]; localStorage.setItem('veille-theme', theme); appliquerTheme(theme); });
+
+  // Données chiffrées (version en ligne) : déchiffrées dans le navigateur avec le mot de passe.
+  const u8 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  async function dechiffrer(paquet, motDePasse) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(motDePasse), 'PBKDF2', false, ['deriveKey']);
+    const cle = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: u8(paquet.sel), iterations: paquet.iterations, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const clair = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u8(paquet.iv) }, cle, u8(paquet.donnees));
+    return JSON.parse(new TextDecoder().decode(clair));
+  }
+  let motDePasse = null;
+  function deverrouiller(paquet) {
+    const verrou = $('verrou');
+    const essayer = async (mdp, retenir) => {
+      try {
+        charger(await dechiffrer(paquet, mdp));
+        motDePasse = mdp;
+        chargerChoix();
+        if (retenir) localStorage.setItem('veille-mdp', mdp);
+        verrou.hidden = true;
+        return true;
+      } catch { return false; }
+    };
+    const memorise = localStorage.getItem('veille-mdp');
+    (memorise ? essayer(memorise, false) : Promise.resolve(false)).then((ok) => {
+      if (ok) return;
+      localStorage.removeItem('veille-mdp');
+      $('mdp').focus();
+    });
+    $('verrou-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const ok = await essayer($('mdp').value, true);
+      $('mdp-erreur').textContent = ok ? '' : 'Mot de passe incorrect.';
+    });
+  }
+
+  // Ordre : données chiffrées (en ligne), puis donnees.json (sur l'ordinateur), sinon l'exemple intégré.
+  const lire = (fichier) => fetch(fichier, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject()));
+  lire('donnees.chiffre.json')
+    .then((paquet) => { if (!paquet.donnees) throw new Error(); $('verrou').hidden = false; deverrouiller(paquet); })
+    .catch(() => lire('donnees.json').then(charger).catch(() => charger(JSON.parse($('donnees').textContent))));
+}
+</script>
+</body>
+</html>

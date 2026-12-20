@@ -1,0 +1,8 @@
+# Site Cloudflare Pages : tableau de bord (public/, copié au déploiement) + relais du choix des catégories.
+name = "veille-revente"
+pages_build_output_dir = "public"
+compatibility_date = "2024-09-23"
+
+[[kv_namespaces]]
+binding = "CHOIX"
+id = "88191c5482ed4e9dadc7a316403eeb2a"
